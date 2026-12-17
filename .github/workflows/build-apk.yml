@@ -30,8 +30,6 @@ jobs:
         run: npx cap add android
 
       - name: Patch strings.xml, AndroidManifest.xml, and MainActivity.java
-        env:
-          SERVER_CLIENT_ID: ${{ secrets.SERVER_CLIENT_ID }}
         run: |
           node -e '
           const fs = require("fs");
@@ -40,7 +38,7 @@ jobs:
           // 1. Patch strings.xml with server_client_id
           const stringsPath = path.join("android", "app", "src", "main", "res", "values", "strings.xml");
           let stringsXml = fs.readFileSync(stringsPath, "utf8");
-          const clientId = process.env.SERVER_CLIENT_ID || "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com";
+          const clientId = "463498235080-l1d6pl783b6fg5nd3c0m6rrq2paqel4d.apps.googleusercontent.com";
           if (!stringsXml.includes("server_client_id")) {
             stringsXml = stringsXml.replace(
               "</resources>",
@@ -116,51 +114,26 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Decode or generate persistent signing.keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Print Debug SHA-1 Fingerprint to Step Summary
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/signing.keystore
-          else
-            keytool -genkey -v -keystore android/app/signing.keystore \
-              -alias "$KEY_ALIAS" \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "$KEYSTORE_PASSWORD" \
-              -keypass "$KEY_PASSWORD" \
-              -dname "CN=BlocOS144, OU=Mobile, O=ThePrepIQ, L=Gorakhpur, S=UP, C=IN"
+          KEYSTORE="$HOME/.android/debug.keystore"
+          if [ ! -f "$KEYSTORE" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkey -v -keystore "$KEYSTORE" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
-
-      - name: Print SHA-1 Fingerprint to Step Summary
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: |
-          SHA1=$(keytool -list -v -keystore android/app/signing.keystore -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" | grep "SHA1:" | awk '{print $2}')
-          echo "### Android Signing SHA-1 Fingerprint" >> $GITHUB_STEP_SUMMARY
-          echo "Add this SHA-1 in Firebase Console → Project Settings → Android App:" >> $GITHUB_STEP_SUMMARY
+          SHA1=$(keytool -list -v -keystore "$KEYSTORE" -alias androiddebugkey -storepass android | grep "SHA1:" | awk '{print $2}')
+          echo "### Android Debug SHA-1 Fingerprint" >> $GITHUB_STEP_SUMMARY
+          echo "Firebase Console → Project Settings → Android App mein ye SHA-1 add karein:" >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`text" >> $GITHUB_STEP_SUMMARY
           echo "$SHA1" >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
 
-      - name: Build Signed Release APK
+      - name: Build Debug APK (Auto-Signed)
         working-directory: android
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file=$(pwd)/app/signing.keystore \
-            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+        run: ./gradlew assembleDebug
 
       - name: Upload Signed APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BlocOS-144-Signed-APK
-          path: android/app/build/outputs/apk/release/app-release.apk
+          name: BlocOS-144-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
