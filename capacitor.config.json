@@ -8,7 +8,7 @@
   "plugins": {
     "GoogleAuth": {
       "scopes": ["profile", "email"],
-      "serverClientId": "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com",
+      "serverClientId": "463498235080-l1d6pl783b6fg5nd3c0m6rrq2paqel4d.apps.googleusercontent.com",
       "forceCodeForRefreshToken": true
     },
     "LocalNotifications": {
