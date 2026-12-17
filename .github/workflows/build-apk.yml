@@ -1,0 +1,166 @@
+name: Build Signed Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Patch strings.xml, AndroidManifest.xml, and MainActivity.java
+        env:
+          SERVER_CLIENT_ID: ${{ secrets.SERVER_CLIENT_ID }}
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+
+          // 1. Patch strings.xml with server_client_id
+          const stringsPath = path.join("android", "app", "src", "main", "res", "values", "strings.xml");
+          let stringsXml = fs.readFileSync(stringsPath, "utf8");
+          const clientId = process.env.SERVER_CLIENT_ID || "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com";
+          if (!stringsXml.includes("server_client_id")) {
+            stringsXml = stringsXml.replace(
+              "</resources>",
+              `    <string name="server_client_id">${clientId}</string>\n</resources>`
+            );
+            fs.writeFileSync(stringsPath, stringsXml, "utf8");
+          }
+
+          // 2. Patch AndroidManifest.xml for notifications & permissions
+          const manifestPath = path.join("android", "app", "src", "main", "AndroidManifest.xml");
+          let manifest = fs.readFileSync(manifestPath, "utf8");
+          const permissions = [
+            `<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />`,
+            `<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />`,
+            `<uses-permission android:name="android.permission.WAKE_LOCK" />`
+          ];
+          permissions.forEach((perm) => {
+            if (!manifest.includes(perm)) {
+              manifest = manifest.replace("</manifest>", `    ${perm}\n</manifest>`);
+            }
+          });
+          fs.writeFileSync(manifestPath, manifest, "utf8");
+
+          // 3. Patch MainActivity.java using array .join("\n")
+          const pkgPath = path.join("android", "app", "src", "main", "java", "com", "theprepiq", "blocos144", "MainActivity.java");
+          fs.mkdirSync(path.dirname(pkgPath), { recursive: true });
+          const mainActivityCode = [
+            "package com.theprepiq.blocos144;",
+            "",
+            "import android.graphics.Color;",
+            "import android.os.Bundle;",
+            "import android.view.View;",
+            "import android.view.Window;",
+            "import android.webkit.JavascriptInterface;",
+            "import android.webkit.WebView;",
+            "import androidx.core.view.WindowInsetsControllerCompat;",
+            "import com.getcapacitor.BridgeActivity;",
+            "",
+            "public class MainActivity extends BridgeActivity {",
+            "    @Override",
+            "    public void onCreate(Bundle savedInstanceState) {",
+            "        super.onCreate(savedInstanceState);",
+            "        WebView webView = getBridge().getWebView();",
+            "        if (webView != null) {",
+            "            webView.setVerticalScrollBarEnabled(false);",
+            "            webView.setHorizontalScrollBarEnabled(false);",
+            "            webView.addJavascriptInterface(new ThemeInterface(), \"AndroidTheme\");",
+            "        }",
+            "    }",
+            "",
+            "    public class ThemeInterface {",
+            "        @JavascriptInterface",
+            "        public void setSystemBars(final String colorHex, final boolean isLight) {",
+            "            runOnUiThread(() -> {",
+            "                try {",
+            "                    Window window = getWindow();",
+            "                    int color = Color.parseColor(colorHex);",
+            "                    window.setStatusBarColor(color);",
+            "                    window.setNavigationBarColor(color);",
+            "                    View decorView = window.getDecorView();",
+            "                    WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(window, decorView);",
+            "                    controller.setAppearanceLightStatusBars(isLight);",
+            "                    controller.setAppearanceLightNavigationBars(isLight);",
+            "                } catch (Exception ignored) {}",
+            "            });",
+            "        }",
+            "    }",
+            "}"
+          ].join("\n");
+          fs.writeFileSync(pkgPath, mainActivityCode, "utf8");
+          '
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Decode or generate persistent signing.keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/signing.keystore
+          else
+            keytool -genkey -v -keystore android/app/signing.keystore \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              -dname "CN=BlocOS144, OU=Mobile, O=ThePrepIQ, L=Gorakhpur, S=UP, C=IN"
+          fi
+
+      - name: Print SHA-1 Fingerprint to Step Summary
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          SHA1=$(keytool -list -v -keystore android/app/signing.keystore -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" | grep "SHA1:" | awk '{print $2}')
+          echo "### Android Signing SHA-1 Fingerprint" >> $GITHUB_STEP_SUMMARY
+          echo "Add this SHA-1 in Firebase Console → Project Settings → Android App:" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`text" >> $GITHUB_STEP_SUMMARY
+          echo "$SHA1" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+
+      - name: Build Signed Release APK
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=$(pwd)/app/signing.keystore \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: Upload Signed APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlocOS-144-Signed-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
