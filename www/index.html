@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta id="meta-theme-color" name="theme-color" content="#0b0f19">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <title>BlocOS 144 — Time Blocking &amp; LifeOS</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: none;
+    }
+    *::-webkit-scrollbar {
+      display: none;
+    }
+
+    :root {
+      --bg: #0b0f19;
+      --surface: #131b2e;
+      --surface-2: #1e293b;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --accent-2: #6366f1;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --radius: 14px;
+      --nav-h: 68px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #059669;
+      --accent-2: #4f46e5;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow-x: clip;
+      min-height: 100vh;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+    }
+    input, select, textarea {
+      font-size: 16px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      width: 100%;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand svg {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .pill-dot.on {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* Avatar */
+    .avatar-fallback {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar-fallback img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Date Row & Toolbars */
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #062118;
+      border-color: transparent;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .btn.active {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tag-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tag-chip.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .tag-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    /* 144-Block Grid */
+    .grid-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      user-select: none;
+    }
+    .hour-row {
+      display: grid;
+      grid-template-columns: 46px repeat(6, 1fr);
+      gap: 4px;
+      align-items: center;
+    }
+    .hour-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: right;
+      padding-right: 4px;
+      cursor: pointer;
+    }
+    .block {
+      height: 36px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      position: relative;
+      touch-action: pan-y;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .block.selected {
+      outline: 2px solid #fff;
+      outline-offset: -2px;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+    }
+    .block.current-block {
+      border: 2px solid var(--warn);
+    }
+    .block-note-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      bottom: 3px;
+      right: 3px;
+      opacity: 0.85;
+    }
+
+    /* Floating Selection Bar */
+    .selection-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 45;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    .selection-bar.show {
+      display: flex;
+    }
+
+    /* Stats */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .kpi-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .chart-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 8px 0 14px;
+    }
+    .stat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .stat-item:last-child {
+      border-bottom: none;
+    }
+    .timeline-row {
+      display: flex;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      align-items: flex-start;
+    }
+    .timeline-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 84px;
+    }
+
+    /* LifeOS */
+    .life-hero {
+      text-align: center;
+      padding: 16px 10px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(99,102,241,0.16));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+    .life-big {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .cd-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .cd-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .years-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .yr-dot {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .yr-dot.lived {
+      background: var(--accent);
+      border-color: transparent;
+    }
+    .yr-dot.now {
+      background: var(--warn);
+      border-color: #fff;
+    }
+
+    /* Settings */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+    .toggle {
+      width: 44px;
+      height: 24px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .toggle.on {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: var(--accent);
+    }
+    .toggle.on::after {
+      transform: translateX(20px);
+      background: var(--accent);
+    }
+
+    /* Fixed Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding: 6px 8px env(safe-area-inset-bottom);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .nav-icon {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    /* Bottom-Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 600px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px calc(env(safe-area-inset-bottom) + 20px);
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 64px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 95;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+    .toast.show {
+      display: block;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .mt-8 { margin-top: 8px; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="64" height="64" rx="16" fill="#0b0f19"/>
+        <rect x="4" y="4" width="56" height="56" rx="13" fill="#131b2e" stroke="#10b981" stroke-width="2.5"/>
+        <rect x="13" y="13" width="16" height="16" rx="4" fill="#10b981"/>
+        <rect x="35" y="13" width="16" height="16" rx="4" fill="#334155"/>
+        <rect x="13" y="35" width="16" height="16" rx="4" fill="#334155"/>
+        <rect x="35" y="35" width="16" height="16" rx="4" fill="#6366f1"/>
+      </svg>
+      <div>
+        <div class="brand-title">BlocOS 144</div>
+        <div class="brand-sub" id="liveClockSub">--:--:--</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="pill-btn" id="btnAlertsShortcut" title="Notifications & Alerts">
+        <span class="pill-dot" id="notifDot"></span>
+        <span>🔔 Alerts</span>
+      </button>
+      <div class="avatar-fallback" id="headerAvatar" title="Account">B</div>
+    </div>
+  </header>
+
+  <div class="toast" id="toast"></div>
+
+  <main class="container">
+    <!-- PAGE 1: 144-BLOCK GRID -->
+    <section class="page active" id="page-grid">
+      <div class="card">
+        <div class="date-row">
+          <button class="btn btn-sm" id="btnPrevDay">‹</button>
+          <input type="date" id="datePicker" style="width:auto; padding:6px 10px;">
+          <button class="btn btn-sm" id="btnNextDay">›</button>
+          <button class="btn btn-sm" id="btnToday">Today</button>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn btn-sm active" data-mode="select">Select</button>
+          <button class="btn btn-sm" data-mode="paint">Paint</button>
+          <button class="btn btn-sm" data-mode="erase">Eraser</button>
+          <button class="btn btn-sm" id="btnUndo">↶ Undo</button>
+          <button class="btn btn-sm" id="btnRangeModal">⏱ Range</button>
+          <button class="btn btn-sm" id="btnClearSel">Clear</button>
+        </div>
+
+        <div class="tag-strip" id="tagStrip"></div>
+        <div class="muted" style="margin-bottom:8px;">
+          Tap block to select/paint • Hold 220ms &amp; drag for multi-select • Tap hour label for full 60m.
+        </div>
+
+        <div class="grid-wrap" id="blocksGrid"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: STATISTICS -->
+    <section class="page" id="page-stats">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-val" id="kpiTracked">0h</div>
+          <div class="kpi-lbl">Tracked</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" id="kpiProductive" style="color:var(--accent);">0h</div>
+          <div class="kpi-lbl">Productive</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" id="kpiOpen">24h</div>
+          <div class="kpi-lbl">Open Time</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Activity Distribution</h3>
+        <div class="chart-wrap">
+          <canvas id="statsChart" width="220" height="220"></canvas>
+        </div>
+        <div id="statsBreakdown"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Chronological Timeline</h3>
+        <div id="statsTimeline"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: LIFEOS -->
+    <section class="page" id="page-lifeos">
+      <div class="card">
+        <h3 class="card-title">Date of Birth</h3>
+        <div class="row-flex">
+          <input type="date" id="dobInput">
+          <button class="btn btn-primary" id="btnSaveDob">Save</button>
+        </div>
+      </div>
+
+      <div class="life-hero">
+        <div class="muted">Time Lived So Far</div>
+        <div class="life-big" id="lifeAgeBig">-- Years, -- Months, -- Days</div>
+        <div class="muted mt-8" id="lifeTotalsSub">Set your date of birth above</div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Live Remaining Countdowns</h3>
+        <div class="countdown-grid">
+          <div class="cd-box">
+            <div class="cd-val" id="cdYearMonths">--</div>
+            <div class="muted">Months Left in Year</div>
+          </div>
+          <div class="cd-box">
+            <div class="cd-val" id="cdMonthDays">--</div>
+            <div class="muted">Days Left in Month</div>
+          </div>
+          <div class="cd-box">
+            <div class="cd-val" id="cdTodayTime">--:--</div>
+            <div class="muted">Hours &amp; Min Left Today</div>
+          </div>
+          <div class="cd-box">
+            <div class="cd-val" id="cdBlocksLeft">--</div>
+            <div class="muted">10-Min Blocks Left</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Life Years Grid (80 Years)</h3>
+        <div class="years-grid" id="yearsGrid"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: SETTINGS -->
+    <section class="page" id="page-settings">
+      <!-- Cloud Account -->
+      <div class="card">
+        <h3 class="card-title">Google Account &amp; Cloud Sync</h3>
+        <div class="setting-row">
+          <div class="row-flex">
+            <div class="avatar-fallback" id="settingsAvatar">B</div>
+            <div>
+              <div style="font-weight:700;" id="authUserName">Local Mode (Offline)</div>
+              <div class="muted" id="authUserEmail">Sign in to sync via Firestore</div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnGoogleAuth">Sign In</button>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="card">
+        <h3 class="card-title">
+          <span>🔔 Notifications &amp; Custom Alerts</span>
+          <button class="btn btn-sm" id="btnTestNotif">Test Alert</button>
+        </h3>
+        <div class="setting-row">
+          <div>
+            <div>Block Start &amp; End Alerts</div>
+            <div class="muted">Notify on 10-minute block transitions</div>
+          </div>
+          <div class="toggle" id="togNotifEnabled"></div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div>Only Assigned Blocks</div>
+            <div class="muted">Mute alerts on empty/untracked blocks</div>
+          </div>
+          <div class="toggle" id="togNotifAssignedOnly"></div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div>Keep Screen Awake</div>
+            <div class="muted">Prevent sleep during active study blocks</div>
+          </div>
+          <div class="toggle" id="togWakeLock"></div>
+        </div>
+
+        <div class="mt-8">
+          <div class="muted" style="margin-bottom:6px; font-weight:700;">Add Custom Reminder</div>
+          <div class="row-flex">
+            <input type="time" id="customNotifTime" style="width:125px;">
+            <input type="text" id="customNotifTitle" placeholder="Reminder title...">
+            <button class="btn btn-primary btn-sm" id="btnAddCustomNotif">Add</button>
+          </div>
+          <div id="customNotifList" class="mt-8"></div>
+        </div>
+      </div>
+
+      <!-- Appearance -->
+      <div class="card">
+        <h3 class="card-title">Appearance &amp; Theme</h3>
+        <div class="setting-row">
+          <span>Theme Mode</span>
+          <button class="btn btn-sm" id="btnToggleTheme">Switch to Light</button>
+        </div>
+      </div>
+
+      <!-- Activity Tags -->
+      <div class="card">
+        <h3 class="card-title">Manage Activity Tags</h3>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <input type="text" id="newTagIcon" placeholder="Icon" style="width:62px; text-align:center;" value="🎯">
+          <input type="text" id="newTagName" placeholder="Tag name">
+          <input type="color" id="newTagColor" value="#10b981" style="width:46px; height:40px; padding:2px;">
+          <button class="btn btn-primary btn-sm" id="btnAddTag">Add</button>
+        </div>
+        <div id="tagsManagerList"></div>
+      </div>
+
+      <!-- Backup & Data -->
+      <div class="card">
+        <h3 class="card-title">Local Data &amp; Backup</h3>
+        <div class="toolbar">
+          <button class="btn btn-sm" id="btnExportJson">Export JSON Backup</button>
+          <button class="btn btn-sm" id="btnImportJson">Import JSON</button>
+          <input type="file" id="importFileInput" accept=".json" style="display:none;">
+          <button class="btn btn-danger btn-sm" id="btnResetDay">Reset Current Day</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Selection Bar -->
+  <div class="selection-bar" id="selectionBar">
+    <div style="font-size:13px; font-weight:700;" id="selectionCount">0 blocks</div>
+    <div class="row-flex">
+      <button class="btn btn-sm" id="btnAddNote">📝 Note</button>
+      <button class="btn btn-primary btn-sm" id="btnApplyTag">Assign</button>
+      <button class="btn btn-danger btn-sm" id="btnEraseSel">Erase</button>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="grid"><span class="nav-icon">▦</span><span>Grid</span></button>
+    <button class="nav-btn" data-tab="stats"><span class="nav-icon">◔</span><span>Stats</span></button>
+    <button class="nav-btn" data-tab="lifeos"><span class="nav-icon">◷</span><span>LifeOS</span></button>
+    <button class="nav-btn" data-tab="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+  </nav>
+
+  <!-- Bottom-Sheet Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+
+  <!-- Theme / Android System Bars Sync -->
+  <script>
+    (function () {
+      const syncBars = () => {
+        const theme = document.documentElement.getAttribute("data-theme") || "dark";
+        const isLight = theme === "light";
+        const colorHex = isLight ? "#ffffff" : "#0b0f19";
+        const meta = document.getElementById("meta-theme-color");
+        if (meta) meta.setAttribute("content", colorHex);
+        if (window.AndroidTheme && typeof window.AndroidTheme.setSystemBars === "function") {
+          window.AndroidTheme.setSystemBars(colorHex, isLight);
+        }
+      };
+      const observer = new MutationObserver(syncBars);
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      window.addEventListener("load", syncBars);
+    })();
+  </script>
+
+  <!-- App Logic -->
+  <script>
+    (() => {
+      const STORAGE_DAYS = "blocos_days_v1";
+      const STORAGE_TAGS = "blocos_tags_v1";
+      const STORAGE_SETTINGS = "blocos_settings_v1";
+      const STORAGE_THEME = "blocos_device_only_theme";
+
+      const DEFAULT_TAGS = [
+        { id: "study", name: "Study", icon: "📚", color: "#10b981", productive: true },
+        { id: "code", name: "Coding", icon: "💻", color: "#6366f1", productive: true },
+        { id: "workout", name: "Workout", icon: "💪", color: "#f59e0b", productive: true },
+        { id: "rest", name: "Rest/Meal", icon: "☕", color: "#06b6d4", productive: false },
+        { id: "sleep", name: "Sleep", icon: "😴", color: "#475569", productive: false }
+      ];
+
+      const DEFAULT_SETTINGS = {
+        dob: "2000-01-01",
+        notifEnabled: false,
+        notifAssignedOnly: false,
+        wakeLock: false,
+        customNotifs: []
+      };
+
+      let tags = JSON.parse(localStorage.getItem(STORAGE_TAGS) || "null") || DEFAULT_TAGS;
+      let days = JSON.parse(localStorage.getItem(STORAGE_DAYS) || "{}");
+      let settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || "{}"));
+      let currentTheme = localStorage.getItem(STORAGE_THEME) || "dark";
+
+      document.documentElement.setAttribute("data-theme", currentTheme);
+
+      let currentDate = toDateStr(new Date());
+      let currentMode = "select";
+      let activeTagId = tags[0]?.id || "study";
+      let selectedBlocks = new Set();
+      let undoStack = [];
+      let lastNotifiedKey = "";
+      let wakeLockSentinel = null;
+
+      function toDateStr(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+      function getDayData(dateStr) {
+        if (!days[dateStr]) days[dateStr] = {};
+        return days[dateStr];
+      }
+      function saveAll() {
+        localStorage.setItem(STORAGE_TAGS, JSON.stringify(tags));
+        localStorage.setItem(STORAGE_DAYS, JSON.stringify(days));
+        localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+      }
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove("show"), 2400);
+      }
+      function blockTimeLabel(idx) {
+        const h = Math.floor(idx / 6);
+        const m = (idx % 6) * 10;
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+      function getCurrentBlockIdx(now = new Date()) {
+        return now.getHours() * 6 + Math.floor(now.getMinutes() / 10);
+      }
+
+      // Navigation
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.tab;
+          switchTab(tab);
+        });
+      });
+      function switchTab(tab) {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+        document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${tab}`));
+        if (tab === "stats") renderStats();
+        if (tab === "lifeos") renderLifeOS();
+        if (tab === "settings") renderSettings();
+      }
+      document.getElementById("btnAlertsShortcut").addEventListener("click", () => switchTab("settings"));
+
+      // Date controls
+      const datePicker = document.getElementById("datePicker");
+      datePicker.value = currentDate;
+      datePicker.addEventListener("change", () => {
+        if (datePicker.value) {
+          currentDate = datePicker.value;
+          selectedBlocks.clear();
+          renderGrid();
+          updateSelectionBar();
+        }
+      });
+      document.getElementById("btnPrevDay").addEventListener("click", () => shiftDay(-1));
+      document.getElementById("btnNextDay").addEventListener("click", () => shiftDay(1));
+      document.getElementById("btnToday").addEventListener("click", () => {
+        currentDate = toDateStr(new Date());
+        datePicker.value = currentDate;
+        selectedBlocks.clear();
+        renderGrid();
+        updateSelectionBar();
+      });
+      function shiftDay(delta) {
+        const d = new Date(currentDate + "T00:00:00");
+        d.setDate(d.getDate() + delta);
+        currentDate = toDateStr(d);
+        datePicker.value = currentDate;
+        selectedBlocks.clear();
+        renderGrid();
+        updateSelectionBar();
+      }
+
+      // Modes
+      document.querySelectorAll("[data-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentMode = btn.dataset.mode;
+          document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      function pushUndo() {
+        undoStack.push(JSON.stringify(getDayData(currentDate)));
+        if (undoStack.length > 25) undoStack.shift();
+      }
+      document.getElementById("btnUndo").addEventListener("click", () => {
+        if (!undoStack.length) return showToast("Nothing to undo");
+        days[currentDate] = JSON.parse(undoStack.pop());
+        saveAll();
+        renderGrid();
+        showToast("Undone");
+      });
+      document.getElementById("btnClearSel").addEventListener("click", () => {
+        selectedBlocks.clear();
+        renderGrid();
+        updateSelectionBar();
+      });
+
+      // Tags strip
+      function renderTagStrip() {
+        const strip = document.getElementById("tagStrip");
+        strip.innerHTML = "";
+        tags.forEach((tag) => {
+          const el = document.createElement("button");
+          el.className = "tag-chip" + (tag.id === activeTagId ? " active" : "");
+          el.innerHTML = `<span class="tag-dot" style="background:${tag.color}"></span><span>${tag.icon} ${tag.name}</span>`;
+          el.addEventListener("click", () => {
+            activeTagId = tag.id;
+            renderTagStrip();
+          });
+          strip.appendChild(el);
+        });
+      }
+
+      // 144-Block Grid with intentional tap & 220ms hold-drag protection
+      function renderGrid() {
+        const grid = document.getElementById("blocksGrid");
+        grid.innerHTML = "";
+        const dayData = getDayData(currentDate);
+        const nowIdx = currentDate === toDateStr(new Date()) ? getCurrentBlockIdx() : -1;
+
+        for (let h = 0; h < 24; h++) {
+          const row = document.createElement("div");
+          row.className = "hour-row";
+
+          const lbl = document.createElement("div");
+          lbl.className = "hour-label";
+          lbl.textContent = `${String(h).padStart(2, "0")}:00`;
+          lbl.addEventListener("click", () => {
+            for (let m = 0; m < 6; m++) selectedBlocks.add(h * 6 + m);
+            renderGrid();
+            updateSelectionBar();
+          });
+          row.appendChild(lbl);
+
+          for (let m = 0; m < 6; m++) {
+            const idx = h * 6 + m;
+            const entry = dayData[idx];
+            const tag = entry ? tags.find((t) => t.id === entry.tagId) : null;
+
+            const cell = document.createElement("div");
+            cell.className = "block";
+            cell.dataset.idx = idx;
+            if (selectedBlocks.has(idx)) cell.classList.add("selected");
+            if (idx === nowIdx) cell.classList.add("current-block");
+            if (tag) {
+              cell.style.background = tag.color;
+              cell.style.borderColor = "transparent";
+              cell.textContent = tag.icon;
+            }
+            if (entry && entry.note) {
+              const dot = document.createElement("span");
+              dot.className = "block-note-dot";
+              cell.appendChild(dot);
+            }
+
+            attachBlockTouchHandlers(cell, idx);
+            row.appendChild(cell);
+          }
+          grid.appendChild(row);
+        }
+      }
+
+      let holdTimer = null;
+      let isDragSelecting = false;
+      let startX = 0, startY = 0;
+
+      function attachBlockTouchHandlers(cell, idx) {
+        cell.addEventListener("pointerdown", (e) => {
+          startX = e.clientX;
+          startY = e.clientY;
+          isDragSelecting = false;
+          clearTimeout(holdTimer);
+          holdTimer = setTimeout(() => {
+            isDragSelecting = true;
+            applyBlockAction(idx, true);
+          }, 220);
+        });
+        cell.addEventListener("pointermove", (e) => {
+          if (!isDragSelecting) {
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+              clearTimeout(holdTimer);
+            }
+            return;
+          }
+          const target = document.elementFromPoint(e.clientX, e.clientY);
+          const blockEl = target && target.closest(".block");
+          if (blockEl && blockEl.dataset.idx !== undefined) {
+            applyBlockAction(Number(blockEl.dataset.idx), true);
+          }
+        });
+        cell.addEventListener("pointerup", (e) => {
+          clearTimeout(holdTimer);
+          if (!isDragSelecting && Math.hypot(e.clientX - startX, e.clientY - startY) <= 8) {
+            applyBlockAction(idx, false);
+          }
+          isDragSelecting = false;
+        });
+        cell.addEventListener("pointercancel", () => {
+          clearTimeout(holdTimer);
+          isDragSelecting = false;
+        });
+      }
+
+      function applyBlockAction(idx, fromDrag) {
+        const dayData = getDayData(currentDate);
+        if (currentMode === "select") {
+          if (fromDrag) selectedBlocks.add(idx);
+          else if (selectedBlocks.has(idx)) selectedBlocks.delete(idx);
+          else selectedBlocks.add(idx);
+          renderGrid();
+          updateSelectionBar();
+        } else if (currentMode === "paint") {
+          if (!fromDrag) pushUndo();
+          dayData[idx] = { tagId: activeTagId, note: dayData[idx]?.note || "" };
+          saveAll();
+          renderGrid();
+        } else if (currentMode === "erase") {
+          if (!fromDrag) pushUndo();
+          delete dayData[idx];
+          saveAll();
+          renderGrid();
+        }
+      }
+
+      function updateSelectionBar() {
+        const bar = document.getElementById("selectionBar");
+        const count = selectedBlocks.size;
+        bar.classList.toggle("show", count > 0);
+        document.getElementById("selectionCount").textContent = `${count} block${count === 1 ? "" : "s"} (${count * 10}m)`;
+      }
+
+      document.getElementById("btnApplyTag").addEventListener("click", () => {
+        if (!selectedBlocks.size) return;
+        pushUndo();
+        const dayData = getDayData(currentDate);
+        selectedBlocks.forEach((idx) => {
+          dayData[idx] = { tagId: activeTagId, note: dayData[idx]?.note || "" };
+        });
+        selectedBlocks.clear();
+        saveAll();
+        renderGrid();
+        updateSelectionBar();
+        showToast("Assigned blocks");
+      });
+
+      document.getElementById("btnEraseSel").addEventListener("click", () => {
+        if (!selectedBlocks.size) return;
+        pushUndo();
+        const dayData = getDayData(currentDate);
+        selectedBlocks.forEach((idx) => delete dayData[idx]);
+        selectedBlocks.clear();
+        saveAll();
+        renderGrid();
+        updateSelectionBar();
+        showToast("Erased blocks");
+      });
+
+      document.getElementById("btnAddNote").addEventListener("click", () => {
+        if (!selectedBlocks.size) return;
+        openModal(`
+          <h3 class="card-title">Add Note to ${selectedBlocks.size} Block(s)</h3>
+          <textarea id="noteInput" rows="3" placeholder="What did you work on?"></textarea>
+          <div class="row-flex mt-8">
+            <button class="btn btn-primary" id="saveNoteBtn">Save Note</button>
+            <button class="btn" onclick="closeModal()">Cancel</button>
+          </div>
+        `);
+        document.getElementById("saveNoteBtn").addEventListener("click", () => {
+          const note = document.getElementById("noteInput").value.trim();
+          const dayData = getDayData(currentDate);
+          selectedBlocks.forEach((idx) => {
+            if (!dayData[idx]) dayData[idx] = { tagId: activeTagId, note };
+            else dayData[idx].note = note;
+          });
+          selectedBlocks.clear();
+          saveAll();
+          closeModal();
+          renderGrid();
+          updateSelectionBar();
+          showToast("Note saved");
+        });
+      });
+
+      // Range Quick Fill Modal
+      document.getElementById("btnRangeModal").addEventListener("click", () => {
+        const opts = tags.map((t) => `<option value="${t.id}">${t.icon} ${t.name}</option>`).join("");
+        openModal(`
+          <h3 class="card-title">Quick Fill Time Range</h3>
+          <div class="row-flex">
+            <input type="time" id="rangeStart" value="09:00">
+            <span>to</span>
+            <input type="time" id="rangeEnd" value="11:00">
+          </div>
+          <div class="mt-8">
+            <select id="rangeTag">${opts}</select>
+          </div>
+          <div class="row-flex mt-8">
+            <button class="btn btn-primary" id="applyRangeBtn">Fill Blocks</button>
+            <button class="btn" onclick="closeModal()">Cancel</button>
+          </div>
+        `);
+        document.getElementById("applyRangeBtn").addEventListener("click", () => {
+          const s = document.getElementById("rangeStart").value;
+          const e = document.getElementById("rangeEnd").value;
+          const tagId = document.getElementById("rangeTag").value;
+          const [sh, sm] = s.split(":").map(Number);
+          const [eh, em] = e.split(":").map(Number);
+          const startIdx = Math.floor((sh * 60 + sm) / 10);
+          const endIdx = Math.floor((eh * 60 + em) / 10);
+          if (endIdx <= startIdx) return showToast("End time must be after start");
+          pushUndo();
+          const dayData = getDayData(currentDate);
+          for (let i = startIdx; i < Math.min(144, endIdx); i++) {
+            dayData[i] = { tagId, note: dayData[i]?.note || "" };
+          }
+          saveAll();
+          closeModal();
+          renderGrid();
+          showToast("Range filled");
+        });
+      });
+
+      // Modal Helpers
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      function openModal(html) {
+        document.getElementById("modalSheet").innerHTML = html;
+        modalBackdrop.classList.add("open");
+      }
+      window.closeModal = () => modalBackdrop.classList.remove("open");
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      // Stats
+      function fmtHours(blocks) {
+        const mins = blocks * 10;
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return m ? `${h}h ${m}m` : `${h}h`;
+      }
+
+      function renderStats() {
+        const dayData = getDayData(currentDate);
+        const counts = {};
+        let tracked = 0, productive = 0;
+
+        for (let i = 0; i < 144; i++) {
+          const entry = dayData[i];
+          if (!entry) continue;
+          const tag = tags.find((t) => t.id === entry.tagId);
+          if (!tag) continue;
+          tracked++;
+          if (tag.productive) productive++;
+          counts[tag.id] = (counts[tag.id] || 0) + 1;
+        }
+
+        document.getElementById("kpiTracked").textContent = fmtHours(tracked);
+        document.getElementById("kpiProductive").textContent = fmtHours(productive);
+        document.getElementById("kpiOpen").textContent = fmtHours(144 - tracked);
+
+        // Donut Chart
+        const canvas = document.getElementById("statsChart");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const cx = canvas.width / 2, cy = canvas.height / 2, r = 78;
+        let startAngle = -Math.PI / 2;
+
+        if (tracked === 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--surface-2");
+          ctx.lineWidth = 28;
+          ctx.stroke();
+        } else {
+          Object.entries(counts).forEach(([tid, cnt]) => {
+            const tag = tags.find((t) => t.id === tid);
+            const slice = (cnt / tracked) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, startAngle, startAngle + slice);
+            ctx.strokeStyle = tag.color;
+            ctx.lineWidth = 28;
+            ctx.stroke();
+            startAngle += slice;
+          });
+        }
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--text");
+        ctx.font = "bold 20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fmtHours(tracked), cx, cy);
+
+        // Breakdown
+        const bd = document.getElementById("statsBreakdown");
+        bd.innerHTML = Object.entries(counts).length
+          ? Object.entries(counts)
+              .sort((a, b) => b[1] - a[1])
+              .map(([tid, cnt]) => {
+                const t = tags.find((x) => x.id === tid);
+                return `<div class="stat-item">
+                  <span><span class="tag-dot" style="display:inline-block;background:${t.color};margin-right:6px;"></span>${t.icon} ${t.name}</span>
+                  <strong>${fmtHours(cnt)} (${Math.round((cnt / tracked) * 100)}%)</strong>
+                </div>`;
+              })
+              .join("")
+          : `<div class="muted">No blocks tracked for ${currentDate} yet.</div>`;
+
+        // Chronological Timeline (merged)
+        const tl = document.getElementById("statsTimeline");
+        const segments = [];
+        for (let i = 0; i < 144; i++) {
+          const entry = dayData[i];
+          if (!entry) continue;
+          const prev = segments[segments.length - 1];
+          if (prev && prev.tagId === entry.tagId && prev.endIdx === i && prev.note === (entry.note || "")) {
+            prev.endIdx = i + 1;
+          } else {
+            segments.push({ tagId: entry.tagId, startIdx: i, endIdx: i + 1, note: entry.note || "" });
+          }
+        }
+        tl.innerHTML = segments.length
+          ? segments
+              .map((seg) => {
+                const t = tags.find((x) => x.id === seg.tagId);
+                return `<div class="timeline-row">
+                  <div class="timeline-time">${blockTimeLabel(seg.startIdx)}–${blockTimeLabel(seg.endIdx)}</div>
+                  <div>
+                    <div style="font-weight:700;">${t ? `${t.icon} ${t.name}` : seg.tagId}</div>
+                    ${seg.note ? `<div class="muted">${seg.note}</div>` : ""}
+                  </div>
+                </div>`;
+              })
+              .join("")
+          : `<div class="muted">Timeline will appear as you assign blocks.</div>`;
+      }
+
+      // LifeOS
+      document.getElementById("dobInput").value = settings.dob || "2000-01-01";
+      document.getElementById("btnSaveDob").addEventListener("click", () => {
+        settings.dob = document.getElementById("dobInput").value;
+        saveAll();
+        renderLifeOS();
+        showToast("Date of birth saved");
+      });
+
+      function renderLifeOS() {
+        const now = new Date();
+        const dobStr = settings.dob || "2000-01-01";
+        const dob = new Date(dobStr + "T00:00:00");
+
+        let y = now.getFullYear() - dob.getFullYear();
+        let m = now.getMonth() - dob.getMonth();
+        let d = now.getDate() - dob.getDate();
+        if (d < 0) {
+          m--;
+          d += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        }
+        if (m < 0) {
+          y--;
+          m += 12;
+        }
+        const totalDays = Math.floor((now - dob) / 86400000);
+        document.getElementById("lifeAgeBig").textContent = `${Math.max(0, y)} Years, ${Math.max(0, m)} Months, ${Math.max(0, d)} Days`;
+        document.getElementById("lifeTotalsSub").textContent = `${Math.max(0, totalDays).toLocaleString()} days lived • ${(Math.max(0, totalDays) * 24).toLocaleString()} hours`;
+
+        // Countdowns
+        const monthsLeftYear = 11 - now.getMonth();
+        const lastDayMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const daysLeftMonth = lastDayMonth - now.getDate();
+        const minsPassedToday = now.getHours() * 60 + now.getMinutes();
+        const minsLeftToday = 1440 - minsPassedToday;
+        const hrsLeft = Math.floor(minsLeftToday / 60);
+        const minsLeft = minsLeftToday % 60;
+        const blocksLeft = Math.ceil(minsLeftToday / 10);
+
+        document.getElementById("cdYearMonths").textContent = `${monthsLeftYear} mo`;
+        document.getElementById("cdMonthDays").textContent = `${daysLeftMonth} d`;
+        document.getElementById("cdTodayTime").textContent = `${hrsLeft}h ${minsLeft}m`;
+        document.getElementById("cdBlocksLeft").textContent = blocksLeft;
+
+        // Years Grid
+        const yg = document.getElementById("yearsGrid");
+        yg.innerHTML = "";
+        for (let i = 0; i < 80; i++) {
+          const dot = document.createElement("div");
+          dot.className = "yr-dot" + (i < y ? " lived" : i === y ? " now" : "");
+          yg.appendChild(dot);
+        }
+      }
+
+      // Settings & Notifications
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.18);
+        } catch (_) {}
+      }
+
+      function fireAlert(title, body) {
+        playChime();
+        showToast(`${title}: ${body}`);
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.ready
+            .then((reg) => reg.showNotification(title, { body, tag: "blocos-alert" }))
+            .catch(() => {});
+        } else if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          new Notification(title, { body });
+        }
+      }
+
+      function updateNotifDot() {
+        document.getElementById("notifDot").classList.toggle("on", !!settings.notifEnabled);
+      }
+
+      async function syncWakeLock() {
+        try {
+          if (settings.wakeLock && "wakeLock" in navigator) {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+          } else if (wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (_) {}
+      }
+
+      function renderSettings() {
+        document.getElementById("togNotifEnabled").classList.toggle("on", !!settings.notifEnabled);
+        document.getElementById("togNotifAssignedOnly").classList.toggle("on", !!settings.notifAssignedOnly);
+        document.getElementById("togWakeLock").classList.toggle("on", !!settings.wakeLock);
+        document.getElementById("btnToggleTheme").textContent = currentTheme === "dark" ? "Switch to Light" : "Switch to Dark";
+        updateNotifDot();
+
+        // Tags manager
+        const tm = document.getElementById("tagsManagerList");
+        tm.innerHTML = tags
+          .map(
+            (t, i) => `<div class="setting-row">
+              <span><span class="tag-dot" style="display:inline-block;background:${t.color};margin-right:6px;"></span>${t.icon} ${t.name}</span>
+              <button class="btn btn-danger btn-sm" onclick="removeTag(${i})">Delete</button>
+            </div>`
+          )
+          .join("");
+
+        // Custom notifications
+        const cn = document.getElementById("customNotifList");
+        cn.innerHTML = (settings.customNotifs || [])
+          .map(
+            (n, i) => `<div class="setting-row">
+              <span><strong>${n.time}</strong> — ${n.title}</span>
+              <button class="btn btn-danger btn-sm" onclick="removeCustomNotif(${i})">Delete</button>
+            </div>`
+          )
+          .join("");
+      }
+
+      window.removeTag = (i) => {
+        if (tags.length <= 1) return showToast("Keep at least 1 tag");
+        tags.splice(i, 1);
+        activeTagId = tags[0].id;
+        saveAll();
+        renderTagStrip();
+        renderSettings();
+      };
+      window.removeCustomNotif = (i) => {
+        settings.customNotifs.splice(i, 1);
+        saveAll();
+        renderSettings();
+      };
+
+      document.getElementById("btnAddTag").addEventListener("click", () => {
+        const icon = document.getElementById("newTagIcon").value.trim() || "🏷️";
+        const name = document.getElementById("newTagName").value.trim();
+        const color = document.getElementById("newTagColor").value;
+        if (!name) return showToast("Enter tag name");
+        tags.push({ id: "t_" + Date.now(), name, icon, color, productive: true });
+        document.getElementById("newTagName").value = "";
+        saveAll();
+        renderTagStrip();
+        renderSettings();
+      });
+
+      document.getElementById("togNotifEnabled").addEventListener("click", async () => {
+        if (!settings.notifEnabled && typeof Notification !== "undefined" && Notification.permission === "default") {
+          await Notification.requestPermission().catch(() => {});
+        }
+        settings.notifEnabled = !settings.notifEnabled;
+        saveAll();
+        renderSettings();
+      });
+      document.getElementById("togNotifAssignedOnly").addEventListener("click", () => {
+        settings.notifAssignedOnly = !settings.notifAssignedOnly;
+        saveAll();
+        renderSettings();
+      });
+      document.getElementById("togWakeLock").addEventListener("click", () => {
+        settings.wakeLock = !settings.wakeLock;
+        saveAll();
+        syncWakeLock();
+        renderSettings();
+      });
+      document.getElementById("btnTestNotif").addEventListener("click", () => {
+        fireAlert("BlocOS 144", "Test notification & chime working!");
+      });
+      document.getElementById("btnAddCustomNotif").addEventListener("click", () => {
+        const time = document.getElementById("customNotifTime").value;
+        const title = document.getElementById("customNotifTitle").value.trim();
+        if (!time || !title) return showToast("Enter time & title");
+        if (!settings.customNotifs) settings.customNotifs = [];
+        settings.customNotifs.push({ time, title });
+        document.getElementById("customNotifTitle").value = "";
+        saveAll();
+        renderSettings();
+      });
+
+      document.getElementById("btnToggleTheme").addEventListener("click", () => {
+        currentTheme = currentTheme === "dark" ? "light" : "dark";
+        localStorage.setItem(STORAGE_THEME, currentTheme);
+        document.documentElement.setAttribute("data-theme", currentTheme);
+        renderSettings();
+      });
+
+      // Backup / Restore
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ tags, days, settings }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `blocos144-backup-${toDateStr(new Date())}.json`;
+        a.click();
+      });
+      document.getElementById("btnImportJson").addEventListener("click", () => {
+        document.getElementById("importFileInput").click();
+      });
+      document.getElementById("importFileInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed.tags) tags = parsed.tags;
+            if (parsed.days) days = parsed.days;
+            if (parsed.settings) settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings);
+            saveAll();
+            renderTagStrip();
+            renderGrid();
+            renderSettings();
+            showToast("Backup imported");
+          } catch (_) {
+            showToast("Invalid JSON file");
+          }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById("btnResetDay").addEventListener("click", () => {
+        pushUndo();
+        days[currentDate] = {};
+        saveAll();
+        renderGrid();
+        showToast("Day cleared");
+      });
+
+      // Live Clock + Block Transition & Custom Alert Ticker
+      setInterval(() => {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        document.getElementById("liveClockSub").textContent = `${hh}:${mm}:${ss}`;
+
+        if (document.getElementById("page-lifeos").classList.contains("active")) {
+          renderLifeOS();
+        }
+
+        if (settings.notifEnabled && now.getSeconds() === 0) {
+          const hm = `${hh}:${mm}`;
+          const blockIdx = getCurrentBlockIdx(now);
+          const transitionKey = `${toDateStr(now)}_${hm}`;
+          if (transitionKey !== lastNotifiedKey) {
+            lastNotifiedKey = transitionKey;
+
+            // Custom reminders
+            (settings.customNotifs || []).forEach((n) => {
+              if (n.time === hm) fireAlert("Custom Reminder", n.title);
+            });
+
+            // 10-min block boundary
+            if (now.getMinutes() % 10 === 0) {
+              const entry = getDayData(toDateStr(now))[blockIdx];
+              if (!settings.notifAssignedOnly || entry) {
+                const tag = entry ? tags.find((t) => t.id === entry.tagId) : null;
+                fireAlert(
+                  `Block ${hm}`,
+                  tag ? `Starting: ${tag.icon} ${tag.name}` : "New 10-minute block started"
+                );
+              }
+            }
+          }
+        }
+      }, 1000);
+
+      // Re-render when Firebase remote sync arrives
+      window.addEventListener("blocos:remote-synced", () => {
+        tags = JSON.parse(localStorage.getItem(STORAGE_TAGS) || "null") || DEFAULT_TAGS;
+        days = JSON.parse(localStorage.getItem(STORAGE_DAYS) || "{}");
+        settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || "{}"));
+        renderTagStrip();
+        renderGrid();
+        renderSettings();
+      });
+
+      // Init
+      renderTagStrip();
+      renderGrid();
+      updateNotifDot();
+      syncWakeLock();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    })();
+  </script>
+
+  <!-- Firebase Auth & Firestore Sync Hook -->
+  <script type="module">
+    import { signInWithGoogle, signOutUser } from "./firebase-sync.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const btnAuth = document.getElementById("btnGoogleAuth");
+    const authName = document.getElementById("authUserName");
+    const authEmail = document.getElementById("authUserEmail");
+    const headerAvatar = document.getElementById("headerAvatar");
+    const settingsAvatar = document.getElementById("settingsAvatar");
+
+    function updateAvatar(el, user) {
+      const letter = (user?.displayName || user?.email || "B").charAt(0).toUpperCase();
+      el.textContent = letter;
+      if (user && user.photoURL) {
+        const img = document.createElement("img");
+        img.src = user.photoURL;
+        img.alt = letter;
+        img.onerror = function () { this.remove(); };
+        el.appendChild(img);
+      }
+    }
+
+    try {
+      const auth = getAuth();
+      let currentUser = null;
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        if (user) {
+          authName.textContent = user.displayName || "Signed In";
+          authEmail.textContent = user.email || "Sync active";
+          btnAuth.textContent = "Sign Out";
+        } else {
+          authName.textContent = "Local Mode (Offline)";
+          authEmail.textContent = "Sign in to sync via Firestore";
+          btnAuth.textContent = "Sign In";
+        }
+        updateAvatar(headerAvatar, user);
+        updateAvatar(settingsAvatar, user);
+      });
+
+      btnAuth.addEventListener("click", async () => {
+        try {
+          if (currentUser) await signOutUser();
+          else await signInWithGoogle();
+        } catch (err) {
+          alert("Auth error: " + (err?.message || err));
+        }
+      });
+    } catch (_) {}
+  </script>
+</body>
+</html>
