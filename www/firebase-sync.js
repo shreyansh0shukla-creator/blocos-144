@@ -14,17 +14,16 @@ import {
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// TODO: Replace with your Firebase Web Config
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCnKFLUlgXmAt9Q7YpIErsXT9DmDuBi780",
+  authDomain: "the-prepper-d292d.firebaseapp.com",
+  projectId: "the-prepper-d292d",
+  storageBucket: "the-prepper-d292d.firebasestorage.app",
+  messagingSenderId: "463498235080",
+  appId: "1:463498235080:web:d41335755fdf76c91669fd"
 };
 
-const SYNC_PREFIX = "blocos_"; // Sirf BlocOS ke keys sync honge
+const SYNC_PREFIX = "blocos_";
 const EXCLUDE_KEYS = ["blocos_device_only_theme", "blocos_last_notif_id"];
 
 const app = initializeApp(firebaseConfig);
@@ -102,7 +101,7 @@ export function scheduleCloudSync() {
     const serialized = JSON.stringify(state);
     if (serialized === lastSyncedSnapshot) return;
 
-    const ref = doc(db, "users", currentUser.uid, "appData", "state");
+    const ref = doc(db, "users", currentUser.uid, "blocos", "state");
     await setDoc(ref, { payload: state, updatedAt: Date.now() }, { merge: true });
     lastSyncedSnapshot = serialized;
   }, 800);
@@ -116,7 +115,7 @@ onAuthStateChanged(auth, (user) => {
   }
   if (!user) return;
 
-  const ref = doc(db, "users", user.uid, "appData", "state");
+  const ref = doc(db, "users", user.uid, "blocos", "state");
   unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
     if (docSnap.metadata.hasPendingWrites) return;
     if (docSnap.exists()) {
@@ -133,7 +132,6 @@ onAuthStateChanged(auth, (user) => {
   });
 });
 
-// Hook localStorage.setItem & removeItem cleanly
 const origSetItem = localStorage.setItem.bind(localStorage);
 localStorage.setItem = function (key, value) {
   origSetItem(key, value);
