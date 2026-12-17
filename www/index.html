@@ -851,6 +851,113 @@
     })();
   </script>
 
+    <script>
+      // Native Capacitor LocalNotifications (Works Offline + Background/Closed App)
+        async function getNativeLocalNotif() {
+          if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+            return window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+          }
+          return null;
+        }
+        
+        async function scheduleNativeNotifications() {
+          const LN = await getNativeLocalNotif();
+          if (!LN) return;
+        
+          try {
+            // 1. Permission request (Android 13+)
+            const perm = await LN.requestPermissions();
+            if (perm.display !== "granted") return;
+        
+            // 2. Clear old scheduled notifications to avoid duplicates
+            const pending = await LN.getPending();
+            if (pending.notifications && pending.notifications.length) {
+              await LN.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+            }
+        
+            if (!settings.notifEnabled) return;
+        
+            const toSchedule = [];
+            let idCounter = 1000;
+        
+            // 3. Schedule all Daily Custom Reminders
+            (settings.customNotifs || []).forEach((n) => {
+              if (!n.time) return;
+              const [hh, mm] = n.time.split(":").map(Number);
+              toSchedule.push({
+                id: idCounter++,
+                title: "BlocOS 144 — Reminder",
+                body: n.title || "Custom alert",
+                schedule: { on: { hour: hh, minute: mm }, repeats: true, allowWhileIdle: true },
+                smallIcon: "ic_stat_icon_config_sample",
+                iconColor: "#10b981"
+              });
+            });
+        
+            // 4. Schedule next 12 ten-minute blocks (2 hours ahead)
+            const now = new Date();
+            const todayData = getDayData(toDateStr(now));
+            for (let step = 1; step <= 12; step++) {
+              const target = new Date(now.getTime());
+              const nextMin = Math.ceil((now.getMinutes() + 1) / 10) * 10 + (step - 1) * 10;
+              target.setMinutes(nextMin, 0, 0);
+        
+              const bIdx = target.getHours() * 6 + Math.floor(target.getMinutes() / 10);
+              const entry = todayData[bIdx];
+              if (settings.notifAssignedOnly && !entry) continue;
+        
+              const tag = entry ? tags.find((t) => t.id === entry.tagId) : null;
+              const hm = `${String(target.getHours()).padStart(2, "0")}:${String(target.getMinutes()).padStart(2, "0")}`;
+        
+              toSchedule.push({
+                id: idCounter++,
+                title: `Block ${hm}`,
+                body: tag ? `Starting: ${tag.icon} ${tag.name}` : "New 10-minute block started",
+                schedule: { at: target, allowWhileIdle: true },
+                smallIcon: "ic_stat_icon_config_sample",
+                iconColor: "#10b981"
+              });
+            }
+        
+            if (toSchedule.length) {
+              await LN.schedule({ notifications: toSchedule });
+            }
+          } catch (e) {
+            console.warn("Native notification schedule error:", e);
+          }
+        }
+        
+        // Auto-reschedule whenever settings/blocks save or app loads
+        const _origSaveAll = saveAll;
+        saveAll = function () {
+          _origSaveAll();
+          scheduleNativeNotifications();
+        };
+        
+        // Trigger on Test Alert button too
+        document.getElementById("btnTestNotif").addEventListener("click", async () => {
+          const LN = await getNativeLocalNotif();
+          if (LN) {
+            try {
+              await LN.requestPermissions();
+              await LN.schedule({
+                notifications: [{
+                  id: 9999,
+                  title: "BlocOS 144",
+                  body: "Offline & background native notification working!",
+                  schedule: { at: new Date(Date.now() + 2000), allowWhileIdle: true }
+                }]
+              });
+              showToast("Native alert scheduled (2s)");
+            } catch (_) {}
+          }
+        });
+        
+        // Initial schedule when app opens
+        setTimeout(scheduleNativeNotifications, 1500);
+  </script>
+  
+
   <!-- App Logic -->
   <script>
     (() => {
