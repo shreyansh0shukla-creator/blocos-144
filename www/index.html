@@ -12,8 +12,8 @@
 </head>
 <body>
 
-  <!-- Startup Login Gate Overlay -->
-  <div id="loginGate" class="login-gate">
+  <!-- Strict Startup Login Gate (No Offline Skip) -->
+  <div id="loginGate" class="login-gate hidden">
     <div class="login-card">
       <svg viewBox="0 0 64 64" width="60" height="60" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect width="64" height="64" rx="16" fill="#0b0f19"/>
@@ -24,13 +24,11 @@
         <rect x="35" y="35" width="16" height="16" rx="4" fill="var(--accent-2)"/>
       </svg>
       <h2 style="margin:12px 0 4px;">BlocOS 144</h2>
-      <p class="muted" style="margin:0 0 18px;">Time Blocking &amp; LifeOS — Cloud Sync</p>
+      <p class="muted" style="margin:0 0 18px;">Sign in with Google to continue</p>
       <button class="btn btn-primary" id="btnGateGoogleLogin" style="width:100%; padding:12px; font-size:14px;">
         Continue with Google
       </button>
-      <button class="btn" id="btnGateSkipOffline" style="width:100%; margin-top:8px;">
-        Continue Offline (Local Mode)
-      </button>
+      <div id="loginGateError" class="muted" style="color:var(--danger); margin-top:10px; font-size:12px; min-height:16px;"></div>
     </div>
   </div>
 
@@ -334,21 +332,19 @@
 
   <!-- Firebase Auth & Firestore Sync Hook -->
   <script type="module">
-  import { signInWithGoogle, signOutUser } from "./firebase-sync.js";
-  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { auth, onAuthStateChanged, signInWithGoogle, signOutUser } from "./firebase-sync.js";
 
   const loginGate = document.getElementById("loginGate");
   const btnGateLogin = document.getElementById("btnGateGoogleLogin");
-  const btnGateSkip = document.getElementById("btnGateSkipOffline");
+  const loginError = document.getElementById("loginGateError");
   const btnAuth = document.getElementById("btnGoogleAuth");
   const authName = document.getElementById("authUserName");
   const authEmail = document.getElementById("authUserEmail");
   const headerAvatar = document.getElementById("headerAvatar");
   const settingsAvatar = document.getElementById("settingsAvatar");
 
-  let skippedOffline = localStorage.getItem("blocos_skip_login") === "1";
-
   function updateAvatar(el, user) {
+    if (!el) return;
     const letter = (user?.displayName || user?.email || "B").charAt(0).toUpperCase();
     el.textContent = letter;
     if (user && user.photoURL) {
@@ -360,65 +356,64 @@
     }
   }
 
-  try {
-    const auth = getAuth();
-    let currentUser = null;
+  let currentUser = null;
 
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      if (user) {
-        skippedOffline = false;
-        localStorage.removeItem("blocos_skip_login");
-        loginGate.classList.add("hidden");
-        authName.textContent = user.displayName || "Signed In";
-        authEmail.textContent = user.email || "Sync active";
-        btnAuth.textContent = "Logout";
-      } else {
-        authName.textContent = "Local Mode (Offline)";
-        authEmail.textContent = "Sign in to sync via Firestore";
-        btnAuth.textContent = "Sign In";
-        if (!skippedOffline) loginGate.classList.remove("hidden");
-        else loginGate.classList.add("hidden");
-      }
-      updateAvatar(headerAvatar, user);
-      updateAvatar(settingsAvatar, user);
-    });
-
-    btnGateLogin.addEventListener("click", async () => {
-      try {
-        await signInWithGoogle();
-      } catch (err) {
-        alert("Login error: " + (err?.message || err));
-      }
-    });
-
-    btnGateSkip.addEventListener("click", () => {
-      skippedOffline = true;
-      localStorage.setItem("blocos_skip_login", "1");
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (user) {
       loginGate.classList.add("hidden");
-    });
+      loginError.textContent = "";
+      authName.textContent = user.displayName || "Signed In";
+      authEmail.textContent = user.email || "Cloud Sync Active";
+      btnAuth.textContent = "Logout";
+    } else {
+      loginGate.classList.remove("hidden");
+      authName.textContent = "Not Signed In";
+      authEmail.textContent = "Sign in to sync via Firestore";
+      btnAuth.textContent = "Login";
+    }
+    updateAvatar(headerAvatar, user);
+    updateAvatar(settingsAvatar, user);
+  });
 
-    btnAuth.addEventListener("click", async () => {
-      try {
-        if (currentUser) {
-          await signOutUser();
-          localStorage.removeItem("blocos_skip_login");
-          skippedOffline = false;
-          loginGate.classList.remove("hidden");
-        } else {
-          await signInWithGoogle();
-        }
-      } catch (err) {
-        alert("Auth error: " + (err?.message || err));
+  // Login Gate button
+  btnGateLogin.addEventListener("click", async () => {
+    loginError.textContent = "";
+    btnGateLogin.disabled = true;
+    btnGateLogin.textContent = "Signing in...";
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      console.error(err);
+      loginError.textContent = err?.message || "Sign-In failed. Check internet & SHA-1.";
+    } finally {
+      btnGateLogin.disabled = false;
+      btnGateLogin.textContent = "Continue with Google";
+    }
+  });
+
+  // Settings Login / Logout button
+  btnAuth.addEventListener("click", async () => {
+    btnAuth.disabled = true;
+    try {
+      if (currentUser) {
+        await signOutUser();
+        localStorage.removeItem("blocos_skip_login");
+      } else {
+        await signInWithGoogle();
       }
+    } catch (err) {
+      alert("Auth error: " + (err?.message || err));
+    } finally {
+      btnAuth.disabled = false;
+    }
     });
-
-      // Header avatar tap -> jump to Settings account section
-      headerAvatar.style.cursor = "pointer";
-      headerAvatar.addEventListener("click", () => {
-        document.querySelector('.nav-btn[data-tab="settings"]')?.click();
-      });
-    } catch (_) {}
+  
+    // Header avatar tap -> open Settings
+    headerAvatar.style.cursor = "pointer";
+    headerAvatar.addEventListener("click", () => {
+      document.querySelector('.nav-btn[data-tab="settings"]')?.click();
+    });
   </script>
 </body>
 </html>
