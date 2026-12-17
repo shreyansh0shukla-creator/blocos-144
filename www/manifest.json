@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "BlocOS 144 — Time Blocking & LifeOS",
+  "short_name": "BlocOS 144",
+  "description": "144 ten-minute daily time blocks tracker, statistics, and LifeOS countdown.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%20viewBox='0%200%20512%20512'%3E%3Crect%20width='512'%20height='512'%20rx='112'%20fill='%230b0f19'/%3E%3Crect%20x='48'%20y='48'%20width='416'%20height='416'%20rx='84'%20fill='%23131b2e'%20stroke='%2310b981'%20stroke-width='12'/%3E%3Crect%20x='112'%20y='112'%20width='124'%20height='124'%20rx='28'%20fill='%2310b981'/%3E%3Crect%20x='276'%20y='112'%20width='124'%20height='124'%20rx='28'%20fill='%23334155'/%3E%3Crect%20x='112'%20y='276'%20width='124'%20height='124'%20rx='28'%20fill='%23334155'/%3E%3Crect%20x='276'%20y='276'%20width='124'%20height='124'%20rx='28'%20fill='%236366f1'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%20viewBox='0%200%20512%20512'%3E%3Crect%20width='512'%20height='512'%20fill='%230b0f19'/%3E%3Crect%20x='64'%20y='64'%20width='384'%20height='384'%20rx='76'%20fill='%23131b2e'%20stroke='%2310b981'%20stroke-width='12'/%3E%3Crect%20x='120'%20y='120'%20width='116'%20height='116'%20rx='24'%20fill='%2310b981'/%3E%3Crect%20x='276'%20y='120'%20width='116'%20height='116'%20rx='24'%20fill='%23334155'/%3E%3Crect%20x='120'%20y='276'%20width='116'%20height='116'%20rx='24'%20fill='%23334155'/%3E%3Crect%20x='276'%20y='276'%20width='116'%20height='116'%20rx='24'%20fill='%236366f1'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
