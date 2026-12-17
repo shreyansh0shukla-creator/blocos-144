@@ -384,9 +384,8 @@
     try {
       await signInWithGoogle();
     } catch (err) {
-      console.error(err);
-      loginError.textContent = err?.message || "Sign-In failed. Check internet & SHA-1.";
-    } finally {
+      loginError.textContent = JSON.stringify(err) || err?.message || "Sign-In failed";
+    }finally {
       btnGateLogin.disabled = false;
       btnGateLogin.textContent = "Continue with Google";
     }
