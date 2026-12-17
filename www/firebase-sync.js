@@ -7,139 +7,69 @@ import {
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  getFirestore,
-  doc,
-  setDoc,
-  onSnapshot
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+// Note: apna existing firebaseConfig aur db import same rakhein
 const firebaseConfig = {
-  apiKey: "AIzaSyCnKFLUlgXmAt9Q7YpIErsXT9DmDuBi780",
+  apiKey: "YOUR_API_KEY",
   authDomain: "the-prepper-d292d.firebaseapp.com",
   projectId: "the-prepper-d292d",
-  storageBucket: "the-prepper-d292d.firebasestorage.app",
+  storageBucket: "the-prepper-d292d.appspot.com",
   messagingSenderId: "463498235080",
-  appId: "1:463498235080:web:d41335755fdf76c91669fd"
+  appId: "YOUR_APP_ID"
 };
 
-const SYNC_PREFIX = "blocos_";
-const EXCLUDE_KEYS = ["blocos_device_only_theme", "blocos_last_notif_id"];
-
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+export const auth = getAuth(app);
 
-let currentUser = null;
-let unsubscribeSnapshot = null;
-let syncTimer = null;
-let isApplyingRemote = false;
-let lastSyncedSnapshot = "";
+let googleAuthInitialized = false;
 
-function isSyncableKey(key) {
-  return key && key.startsWith(SYNC_PREFIX) && !EXCLUDE_KEYS.includes(key);
-}
+async function ensureGoogleAuthInit() {
+  const isNative = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+  if (!isNative) return null;
 
-function collectLocalState() {
-  const state = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (isSyncableKey(key)) {
-      state[key] = localStorage.getItem(key);
-    }
-  }
-  return state;
-}
+  const GoogleAuth = window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleAuth;
+  if (!GoogleAuth) throw new Error("GoogleAuth plugin missing in APK build.");
 
-function applyRemoteState(remoteState) {
-  if (!remoteState || typeof remoteState !== "object") return;
-  isApplyingRemote = true;
-  try {
-    Object.entries(remoteState).forEach(([key, value]) => {
-      if (isSyncableKey(key) && typeof value === "string") {
-        localStorage.setItem(key, value);
-      }
+  if (!googleAuthInitialized) {
+    await GoogleAuth.initialize({
+      clientId: "463498235080-l1d6pl783b6fg5nd3c0m6rrq2paqel4d.apps.googleusercontent.com",
+      scopes: ["profile", "email"],
+      grantOfflineAccess: true
     });
-    lastSyncedSnapshot = JSON.stringify(collectLocalState());
-    window.dispatchEvent(new CustomEvent("blocos:remote-synced"));
-  } finally {
-    isApplyingRemote = false;
+    googleAuthInitialized = true;
   }
+  return GoogleAuth;
 }
 
 export async function signInWithGoogle() {
-  const isNative = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
-  if (isNative) {
-    const GoogleAuth = window.Capacitor.Plugins.GoogleAuth;
+  const GoogleAuth = await ensureGoogleAuthInit();
+  if (GoogleAuth) {
+    // Native Android Sign-In
     const googleUser = await GoogleAuth.signIn();
-    const idToken = googleUser.authentication.idToken;
+    const idToken = googleUser?.authentication?.idToken;
+    if (!idToken) throw new Error("Google ID Token nahi mila (SHA-1 check karein).");
     const credential = GoogleAuthProvider.credential(idToken);
-    return signInWithCredential(auth, credential);
+    return await signInWithCredential(auth, credential);
   } else {
+    // Web fallback
     const provider = new GoogleAuthProvider();
-    return signInWithPopup(auth, provider);
+    return await signInWithPopup(auth, provider);
   }
 }
 
 export async function signOutUser() {
-  if (unsubscribeSnapshot) {
-    unsubscribeSnapshot();
-    unsubscribeSnapshot = null;
-  }
-  const isNative = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
-  if (isNative && window.Capacitor.Plugins.GoogleAuth) {
-    await window.Capacitor.Plugins.GoogleAuth.signOut().catch(() => {});
-  }
-  return signOut(auth);
-}
-
-export function scheduleCloudSync() {
-  if (!currentUser || isApplyingRemote) return;
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(async () => {
-    const state = collectLocalState();
-    const serialized = JSON.stringify(state);
-    if (serialized === lastSyncedSnapshot) return;
-
-    const ref = doc(db, "users", currentUser.uid, "blocos", "state");
-    await setDoc(ref, { payload: state, updatedAt: Date.now() }, { merge: true });
-    lastSyncedSnapshot = serialized;
-  }, 800);
-}
-
-onAuthStateChanged(auth, (user) => {
-  currentUser = user;
-  if (unsubscribeSnapshot) {
-    unsubscribeSnapshot();
-    unsubscribeSnapshot = null;
-  }
-  if (!user) return;
-
-  const ref = doc(db, "users", user.uid, "blocos", "state");
-  unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
-    if (docSnap.metadata.hasPendingWrites) return;
-    if (docSnap.exists()) {
-      const data = docSnap.data();
-      if (data && data.payload) {
-        const incoming = JSON.stringify(data.payload);
-        if (incoming !== lastSyncedSnapshot) {
-          applyRemoteState(data.payload);
-        }
-      }
-    } else {
-      scheduleCloudSync();
+  // 1. Pehle Native GoogleAuth session clear karo (taaki next time account picker aaye)
+  try {
+    const GoogleAuth = await ensureGoogleAuthInit();
+    if (GoogleAuth && typeof GoogleAuth.signOut === "function") {
+      await GoogleAuth.signOut();
     }
-  });
-});
+  } catch (err) {
+    console.warn("Native GoogleAuth signOut warning:", err);
+  }
 
-const origSetItem = localStorage.setItem.bind(localStorage);
-localStorage.setItem = function (key, value) {
-  origSetItem(key, value);
-  if (isSyncableKey(key) && !isApplyingRemote) scheduleCloudSync();
-};
+  // 2. Fir Firebase Auth session clear karo
+  await signOut(auth);
+}
 
-const origRemoveItem = localStorage.removeItem.bind(localStorage);
-localStorage.removeItem = function (key) {
-  origRemoveItem(key);
-  if (isSyncableKey(key) && !isApplyingRemote) scheduleCloudSync();
-};
+export { onAuthStateChanged };
