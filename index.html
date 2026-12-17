@@ -1000,6 +1000,30 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
+    *, *::before, *::after {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        scrollbar-width: none;
+      }
+      *::-webkit-scrollbar {
+        display: none;
+      }
+      html, body {
+        overflow-x: clip;
+      }
+      .bottom-nav, nav.bottom-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      input, select, textarea {
+        font-size: 16px;
+      }
+      .modal-sheet {
+        border-radius: 20px 20px 0 0;
+      }
   </style>
 </head>
 <body>
