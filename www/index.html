@@ -12,6 +12,28 @@
 </head>
 <body>
 
+  <!-- Startup Login Gate Overlay -->
+  <div id="loginGate" class="login-gate">
+    <div class="login-card">
+      <svg viewBox="0 0 64 64" width="60" height="60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="64" height="64" rx="16" fill="#0b0f19"/>
+        <rect x="4" y="4" width="56" height="56" rx="13" fill="#131b2e" stroke="var(--accent)" stroke-width="2.5"/>
+        <rect x="13" y="13" width="16" height="16" rx="4" fill="var(--accent)"/>
+        <rect x="35" y="13" width="16" height="16" rx="4" fill="#334155"/>
+        <rect x="13" y="35" width="16" height="16" rx="4" fill="#334155"/>
+        <rect x="35" y="35" width="16" height="16" rx="4" fill="var(--accent-2)"/>
+      </svg>
+      <h2 style="margin:12px 0 4px;">BlocOS 144</h2>
+      <p class="muted" style="margin:0 0 18px;">Time Blocking &amp; LifeOS — Cloud Sync</p>
+      <button class="btn btn-primary" id="btnGateGoogleLogin" style="width:100%; padding:12px; font-size:14px;">
+        Continue with Google
+      </button>
+      <button class="btn" id="btnGateSkipOffline" style="width:100%; margin-top:8px;">
+        Continue Offline (Local Mode)
+      </button>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="topbar">
     <div class="brand">
@@ -312,52 +334,89 @@
 
   <!-- Firebase Auth & Firestore Sync Hook -->
   <script type="module">
-    import { signInWithGoogle, signOutUser } from "./firebase-sync.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { signInWithGoogle, signOutUser } from "./firebase-sync.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    const btnAuth = document.getElementById("btnGoogleAuth");
-    const authName = document.getElementById("authUserName");
-    const authEmail = document.getElementById("authUserEmail");
-    const headerAvatar = document.getElementById("headerAvatar");
-    const settingsAvatar = document.getElementById("settingsAvatar");
+  const loginGate = document.getElementById("loginGate");
+  const btnGateLogin = document.getElementById("btnGateGoogleLogin");
+  const btnGateSkip = document.getElementById("btnGateSkipOffline");
+  const btnAuth = document.getElementById("btnGoogleAuth");
+  const authName = document.getElementById("authUserName");
+  const authEmail = document.getElementById("authUserEmail");
+  const headerAvatar = document.getElementById("headerAvatar");
+  const settingsAvatar = document.getElementById("settingsAvatar");
 
-    function updateAvatar(el, user) {
-      const letter = (user?.displayName || user?.email || "B").charAt(0).toUpperCase();
-      el.textContent = letter;
-      if (user && user.photoURL) {
-        const img = document.createElement("img");
-        img.src = user.photoURL;
-        img.alt = letter;
-        img.onerror = function () { this.remove(); };
-        el.appendChild(img);
-      }
+  let skippedOffline = localStorage.getItem("blocos_skip_login") === "1";
+
+  function updateAvatar(el, user) {
+    const letter = (user?.displayName || user?.email || "B").charAt(0).toUpperCase();
+    el.textContent = letter;
+    if (user && user.photoURL) {
+      const img = document.createElement("img");
+      img.src = user.photoURL;
+      img.alt = letter;
+      img.onerror = function () { this.remove(); };
+      el.appendChild(img);
     }
+  }
 
-    try {
-      const auth = getAuth();
-      let currentUser = null;
-      onAuthStateChanged(auth, (user) => {
-        currentUser = user;
-        if (user) {
-          authName.textContent = user.displayName || "Signed In";
-          authEmail.textContent = user.email || "Sync active";
-          btnAuth.textContent = "Sign Out";
+  try {
+    const auth = getAuth();
+    let currentUser = null;
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        skippedOffline = false;
+        localStorage.removeItem("blocos_skip_login");
+        loginGate.classList.add("hidden");
+        authName.textContent = user.displayName || "Signed In";
+        authEmail.textContent = user.email || "Sync active";
+        btnAuth.textContent = "Logout";
+      } else {
+        authName.textContent = "Local Mode (Offline)";
+        authEmail.textContent = "Sign in to sync via Firestore";
+        btnAuth.textContent = "Sign In";
+        if (!skippedOffline) loginGate.classList.remove("hidden");
+        else loginGate.classList.add("hidden");
+      }
+      updateAvatar(headerAvatar, user);
+      updateAvatar(settingsAvatar, user);
+    });
+
+    btnGateLogin.addEventListener("click", async () => {
+      try {
+        await signInWithGoogle();
+      } catch (err) {
+        alert("Login error: " + (err?.message || err));
+      }
+    });
+
+    btnGateSkip.addEventListener("click", () => {
+      skippedOffline = true;
+      localStorage.setItem("blocos_skip_login", "1");
+      loginGate.classList.add("hidden");
+    });
+
+    btnAuth.addEventListener("click", async () => {
+      try {
+        if (currentUser) {
+          await signOutUser();
+          localStorage.removeItem("blocos_skip_login");
+          skippedOffline = false;
+          loginGate.classList.remove("hidden");
         } else {
-          authName.textContent = "Local Mode (Offline)";
-          authEmail.textContent = "Sign in to sync via Firestore";
-          btnAuth.textContent = "Sign In";
+          await signInWithGoogle();
         }
-        updateAvatar(headerAvatar, user);
-        updateAvatar(settingsAvatar, user);
-      });
+      } catch (err) {
+        alert("Auth error: " + (err?.message || err));
+      }
+    });
 
-      btnAuth.addEventListener("click", async () => {
-        try {
-          if (currentUser) await signOutUser();
-          else await signInWithGoogle();
-        } catch (err) {
-          alert("Auth error: " + (err?.message || err));
-        }
+      // Header avatar tap -> jump to Settings account section
+      headerAvatar.style.cursor = "pointer";
+      headerAvatar.addEventListener("click", () => {
+        document.querySelector('.nav-btn[data-tab="settings"]')?.click();
       });
     } catch (_) {}
   </script>
