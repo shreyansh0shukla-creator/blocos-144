@@ -676,3 +676,26 @@ input:focus, select:focus, textarea:focus {
 .mt-8 { margin-top: 8px; }
 .mt-10 { margin-top: 10px; }
 .muted { color: var(--text-muted); font-size: 12px; }
+
+.login-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.login-gate.hidden {
+  display: none;
+}
+.login-card {
+  width: 100%;
+  max-width: 340px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 26px 20px;
+  text-align: center;
+}
