@@ -8,14 +8,13 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// Note: apna existing firebaseConfig aur db import same rakhein
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "the-prepper-d292d.firebaseapp.com",
-  projectId: "the-prepper-d292d",
-  storageBucket: "the-prepper-d292d.appspot.com",
-  messagingSenderId: "463498235080",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBvFPDU5Za_LJls9i0Z5-g1nEypz5GhicQ",
+  authDomain: "blocos-144.firebaseapp.com",
+  projectId: "blocos-144",
+  storageBucket: "blocos-144.firebasestorage.app",
+  messagingSenderId: "332691847364",
+  appId: "1:332691847364:android:766bc8bccfec369a8cb191"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -32,7 +31,7 @@ async function ensureGoogleAuthInit() {
 
   if (!googleAuthInitialized) {
     await GoogleAuth.initialize({
-      clientId: "463498235080-l1d6pl783b6fg5nd3c0m6rrq2paqel4d.apps.googleusercontent.com",
+      clientId: "332691847364-ckknntffltbvtcr39s9rr5ghfh35onfs.apps.googleusercontent.com",
       scopes: ["profile", "email"],
       grantOfflineAccess: true
     });
@@ -44,21 +43,18 @@ async function ensureGoogleAuthInit() {
 export async function signInWithGoogle() {
   const GoogleAuth = await ensureGoogleAuthInit();
   if (GoogleAuth) {
-    // Native Android Sign-In
     const googleUser = await GoogleAuth.signIn();
     const idToken = googleUser?.authentication?.idToken;
     if (!idToken) throw new Error("Google ID Token nahi mila (SHA-1 check karein).");
     const credential = GoogleAuthProvider.credential(idToken);
     return await signInWithCredential(auth, credential);
   } else {
-    // Web fallback
     const provider = new GoogleAuthProvider();
     return await signInWithPopup(auth, provider);
   }
 }
 
 export async function signOutUser() {
-  // 1. Pehle Native GoogleAuth session clear karo (taaki next time account picker aaye)
   try {
     const GoogleAuth = await ensureGoogleAuthInit();
     if (GoogleAuth && typeof GoogleAuth.signOut === "function") {
@@ -67,8 +63,6 @@ export async function signOutUser() {
   } catch (err) {
     console.warn("Native GoogleAuth signOut warning:", err);
   }
-
-  // 2. Fir Firebase Auth session clear karo
   await signOut(auth);
 }
 
