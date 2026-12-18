@@ -1,13 +1,17 @@
 {
   "name": "blocos-144",
-  "version": "1.0.0",
-  "description": "BlocOS 144 - Time Blocking & LifeOS",
-  "private": true,
+  "version": "3.0.0",
+  "description": "BlocOS 144 — 10-Minute Block Time Tracker & LifeOS",
+  "main": "www/index.html",
+  "scripts": {
+    "build": "echo 'Static build ready'"
+  },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
-    "@capacitor/cli": "^6.1.2",
     "@capacitor/core": "^6.1.2",
-    "@capacitor/local-notifications": "^6.1.1",
-    "@codetrix-studio/capacitor-google-auth": "^3.4.0-rc.4"
+    "@capacitor/local-notifications": "^6.1.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
   }
 }
