@@ -2,18 +2,12 @@
   "appId": "com.theprepiq.blocos144",
   "appName": "BlocOS 144",
   "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  },
   "plugins": {
     "GoogleAuth": {
       "scopes": ["profile", "email"],
-      "serverClientId": "463498235080-l1d6pl783b6fg5nd3c0m6rrq2paqel4d.apps.googleusercontent.com",
+      "serverClientId": "332691847364-ckknntffltbvtcr39s9rr5ghfh35onfs.apps.googleusercontent.com",
+      "clientId": "332691847364-ckknntffltbvtcr39s9rr5ghfh35onfs.apps.googleusercontent.com",
       "forceCodeForRefreshToken": true
-    },
-    "LocalNotifications": {
-      "smallIcon": "ic_stat_icon_config_sample",
-      "iconColor": "#10b981"
     }
   }
 }
