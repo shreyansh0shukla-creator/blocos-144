@@ -45,7 +45,7 @@ jobs:
           const fs = require("fs");
           const path = require("path");
 
-          // 1. Patch strings.xml with NEW server_client_id
+          // 1. Patch strings.xml with server_client_id
           const stringsPath = path.join("android", "app", "src", "main", "res", "values", "strings.xml");
           let stringsXml = fs.readFileSync(stringsPath, "utf8");
           const clientId = "332691847364-ckknntffltbvtcr39s9rr5ghfh35onfs.apps.googleusercontent.com";
@@ -124,21 +124,23 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Print Debug SHA-1 Fingerprint to Step Summary
+      - name: Restore Fixed Debug Keystore from GitHub Secret
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          KEYSTORE="$HOME/.android/debug.keystore"
-          if [ ! -f "$KEYSTORE" ]; then
-            mkdir -p "$HOME/.android"
-            keytool -genkey -v -keystore "$KEYSTORE" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::error::DEBUG_KEYSTORE_BASE64 secret missing hai! GitHub Settings -> Secrets -> Actions mein add karein."
+            exit 1
           fi
-          SHA1=$(keytool -list -v -keystore "$KEYSTORE" -alias androiddebugkey -storepass android | grep "SHA1:" | awk '{print $2}')
-          echo "### Android Debug SHA-1 Fingerprint" >> $GITHUB_STEP_SUMMARY
-          echo "Firebase Console → Project Settings → Android App mein ye SHA-1 add karein:" >> $GITHUB_STEP_SUMMARY
+          mkdir -p "$HOME/.android"
+          echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+          SHA1=$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android | grep "SHA1:" | awk '{print $2}')
+          echo "### Fixed Debug SHA-1 Used" >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`text" >> $GITHUB_STEP_SUMMARY
           echo "$SHA1" >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
 
-      - name: Build Debug APK (Auto-Signed)
+      - name: Build Debug APK (Fixed Keystore)
         working-directory: android
         run: ./gradlew assembleDebug
 
