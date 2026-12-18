@@ -29,41 +29,45 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
-      - name: Copy google-services.json to android/app
+      - name: Generate Android App Icons from icon.png
         run: |
-          if [ -f "google-services.json" ]; then
-            cp google-services.json android/app/google-services.json
-            echo "Copied google-services.json successfully."
-          else
-            echo "::error::google-services.json root folder mein nahi mili!"
-            exit 1
+          if [ -f "icon.png" ]; then
+            npm install --no-save sharp
+            node -e '
+            const sharp = require("sharp");
+            const fs = require("fs");
+            const sizes = [
+              { dir: "mipmap-mdpi", size: 48 },
+              { dir: "mipmap-hdpi", size: 72 },
+              { dir: "mipmap-xhdpi", size: 96 },
+              { dir: "mipmap-xxhdpi", size: 144 },
+              { dir: "mipmap-xxxhdpi", size: 192 }
+            ];
+            Promise.all(sizes.map(({ dir, size }) => {
+              const outDir = `android/app/src/main/res/${dir}`;
+              fs.mkdirSync(outDir, { recursive: true });
+              return Promise.all([
+                sharp("icon.png").resize(size, size).png().toFile(`${outDir}/ic_launcher.png`),
+                sharp("icon.png").resize(size, size).png().toFile(`${outDir}/ic_launcher_round.png`),
+                sharp("icon.png").resize(size, size).png().toFile(`${outDir}/ic_launcher_foreground.png`)
+              ]);
+            })).then(() => console.log("App icons generated!"));
+            '
           fi
 
-      - name: Patch strings.xml, AndroidManifest.xml, and MainActivity.java
+      - name: Patch AndroidManifest.xml for Notifications & Permissions
         run: |
           node -e '
           const fs = require("fs");
           const path = require("path");
-
-          // 1. Patch strings.xml with server_client_id
-          const stringsPath = path.join("android", "app", "src", "main", "res", "values", "strings.xml");
-          let stringsXml = fs.readFileSync(stringsPath, "utf8");
-          const clientId = "332691847364-ckknntffltbvtcr39s9rr5ghfh35onfs.apps.googleusercontent.com";
-          if (!stringsXml.includes("server_client_id")) {
-            stringsXml = stringsXml.replace(
-              "</resources>",
-              `    <string name="server_client_id">${clientId}</string>\n</resources>`
-            );
-            fs.writeFileSync(stringsPath, stringsXml, "utf8");
-          }
-
-          // 2. Patch AndroidManifest.xml for notifications & permissions
           const manifestPath = path.join("android", "app", "src", "main", "AndroidManifest.xml");
           let manifest = fs.readFileSync(manifestPath, "utf8");
           const permissions = [
+            `<uses-permission android:name="android.permission.INTERNET" />`,
             `<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />`,
             `<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />`,
-            `<uses-permission android:name="android.permission.WAKE_LOCK" />`
+            `<uses-permission android:name="android.permission.WAKE_LOCK" />`,
+            `<uses-permission android:name="android.permission.VIBRATE" />`
           ];
           permissions.forEach((perm) => {
             if (!manifest.includes(perm)) {
@@ -71,80 +75,16 @@ jobs:
             }
           });
           fs.writeFileSync(manifestPath, manifest, "utf8");
-
-          // 3. Patch MainActivity.java
-          const pkgPath = path.join("android", "app", "src", "main", "java", "com", "theprepiq", "blocos144", "MainActivity.java");
-          fs.mkdirSync(path.dirname(pkgPath), { recursive: true });
-          const mainActivityCode = [
-            "package com.theprepiq.blocos144;",
-            "",
-            "import android.graphics.Color;",
-            "import android.os.Bundle;",
-            "import android.view.View;",
-            "import android.view.Window;",
-            "import android.webkit.JavascriptInterface;",
-            "import android.webkit.WebView;",
-            "import androidx.core.view.WindowInsetsControllerCompat;",
-            "import com.getcapacitor.BridgeActivity;",
-            "",
-            "public class MainActivity extends BridgeActivity {",
-            "    @Override",
-            "    public void onCreate(Bundle savedInstanceState) {",
-            "        super.onCreate(savedInstanceState);",
-            "        WebView webView = getBridge().getWebView();",
-            "        if (webView != null) {",
-            "            webView.setVerticalScrollBarEnabled(false);",
-            "            webView.setHorizontalScrollBarEnabled(false);",
-            "            webView.addJavascriptInterface(new ThemeInterface(), \"AndroidTheme\");",
-            "        }",
-            "    }",
-            "",
-            "    public class ThemeInterface {",
-            "        @JavascriptInterface",
-            "        public void setSystemBars(final String colorHex, final boolean isLight) {",
-            "            runOnUiThread(() -> {",
-            "                try {",
-            "                    Window window = getWindow();",
-            "                    int color = Color.parseColor(colorHex);",
-            "                    window.setStatusBarColor(color);",
-            "                    window.setNavigationBarColor(color);",
-            "                    View decorView = window.getDecorView();",
-            "                    WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(window, decorView);",
-            "                    controller.setAppearanceLightStatusBars(isLight);",
-            "                    controller.setAppearanceLightNavigationBars(isLight);",
-            "                } catch (Exception ignored) {}",
-            "            });",
-            "        }",
-            "    }",
-            "}"
-          ].join("\n");
-          fs.writeFileSync(pkgPath, mainActivityCode, "utf8");
           '
 
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Restore Fixed Debug Keystore from GitHub Secret
-        env:
-          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
-        run: |
-          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
-            echo "::error::DEBUG_KEYSTORE_BASE64 secret missing hai! GitHub Settings -> Secrets -> Actions mein add karein."
-            exit 1
-          fi
-          mkdir -p "$HOME/.android"
-          echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
-          SHA1=$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android | grep "SHA1:" | awk '{print $2}')
-          echo "### Fixed Debug SHA-1 Used" >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`text" >> $GITHUB_STEP_SUMMARY
-          echo "$SHA1" >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
-
-      - name: Build Debug APK (Fixed Keystore)
+      - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug
 
-      - name: Upload Signed APK Artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BlocOS-144-APK
