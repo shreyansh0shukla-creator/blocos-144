@@ -1,418 +1,3843 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="obsidian">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta id="meta-theme-color" name="theme-color" content="#0b0f19">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="manifest.json">
-  <title>BlocOS 144 — Time Blocking &amp; LifeOS</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BlocOS 144" />
+  <meta name="description" content="BlocOS 144 v3.0 — 144 ten-minute daily time blocks, Android ServiceWorker block alerts, analytics, and LifeOS." />
+  <title>BlocOS 144 — 10-Minute Block Time Tracker & LifeOS</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f19'/%3E%3Crect x='13' y='13' width='16' height='16' rx='4' fill='%2310b981'/%3E%3Crect x='35' y='13' width='16' height='16' rx='4' fill='%23334155'/%3E%3Crect x='13' y='35' width='16' height='16' rx='4' fill='%23334155'/%3E%3Crect x='35' y='35' width='16' height='16' rx='4' fill='%236366f1'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f19'/%3E%3Crect x='36' y='36' width='46' height='46' rx='12' fill='%2310b981'/%3E%3Crect x='98' y='36' width='46' height='46' rx='12' fill='%23334155'/%3E%3Crect x='36' y='98' width='46' height='46' rx='12' fill='%23334155'/%3E%3Crect x='98' y='98' width='46' height='46' rx='12' fill='%236366f1'/%3E%3C/svg%3E" />
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & 4 BUILT-IN THEMES (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root, [data-theme="obsidian"] {
+      --bg-app: #070a12;
+      --bg-surface: #0e1320;
+      --bg-surface-2: #172033;
+      --bg-elevated: #212e47;
+      --bg-block-empty: #121a2b;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #10b981;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-2: #6366f1;
+      --select-ring: #38bdf8;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --nav-bg: rgba(7, 10, 18, 0.93);
+      --shadow-card: 0 8px 24px -6px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="emerald"] {
+      --bg-app: #040d0a;
+      --bg-surface: #091713;
+      --bg-surface-2: #112620;
+      --bg-elevated: #19362e;
+      --bg-block-empty: #0d1e19;
+      --border-subtle: rgba(52, 211, 153, 0.16);
+      --border-strong: rgba(52, 211, 153, 0.32);
+      --text-primary: #ecfdf5;
+      --text-secondary: #a7f3d0;
+      --text-muted: #6ee7b7;
+      --accent: #34d399;
+      --accent-fg: #042f2e;
+      --accent-soft: rgba(52, 211, 153, 0.18);
+      --accent-2: #2dd4bf;
+      --select-ring: #38bdf8;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --nav-bg: rgba(4, 13, 10, 0.94);
+      --shadow-card: 0 8px 24px -6px rgba(0, 0, 0, 0.75);
+    }
+
+    [data-theme="slate"] {
+      --bg-app: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-surface-2: #283548;
+      --bg-elevated: #334155;
+      --bg-block-empty: #172033;
+      --border-subtle: rgba(203, 213, 225, 0.15);
+      --border-strong: rgba(203, 213, 225, 0.30);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-fg: #082f49;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-2: #818cf8;
+      --select-ring: #10b981;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --nav-bg: rgba(15, 23, 42, 0.94);
+      --shadow-card: 0 8px 24px -6px rgba(0, 0, 0, 0.4);
+    }
+
+    [data-theme="warm"] {
+      --bg-app: #f5f2eb;
+      --bg-surface: #fffdf9;
+      --bg-surface-2: #efeae0;
+      --bg-elevated: #e3dcd0;
+      --bg-block-empty: #ece6da;
+      --border-subtle: rgba(41, 37, 36, 0.12);
+      --border-strong: rgba(41, 37, 36, 0.25);
+      --text-primary: #1c1917;
+      --text-secondary: #57534e;
+      --text-muted: #78716c;
+      --accent: #0d9488;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(13, 148, 136, 0.14);
+      --accent-2: #4f46e5;
+      --select-ring: #0284c7;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --nav-bg: rgba(255, 253, 249, 0.94);
+      --shadow-card: 0 6px 20px -6px rgba(28, 25, 23, 0.09);
+    }
+
+    /* =========================================================================
+       2. BASE RESET & TYPOGRAPHY
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.45;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      padding-bottom: 138px;
+    }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 64px; }
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    input[type="date"], input[type="time"] {
+      color-scheme: dark;
+    }
+    [data-theme="warm"] input[type="date"],
+    [data-theme="warm"] input[type="time"] {
+      color-scheme: light;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       3. LAYOUT & CARD PRIMITIVES
+       ========================================================================= */
+    .container {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 20px; }
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-sub {
+      background-color: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    .stack-sm > * + * { margin-top: 10px; }
+    .stack-md > * + * { margin-top: 14px; }
+    .stack-lg > * + * { margin-top: 18px; }
+
+    /* =========================================================================
+       4. HEADER, ALERTS PILL & NAVIGATION
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    @media (min-width: 680px) {
+      .brand-sub { display: block; }
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+    }
+
+    .nav-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover { color: var(--text-primary); }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .alerts-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .alerts-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--text-muted);
+    }
+
+    .alerts-dot.active {
+      background: #10b981;
+      box-shadow: 0 0 7px rgba(16, 185, 129, 0.9);
+    }
+
+    .install-header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #10b981;
+      animation: pulseDot 1.8s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      height: 60px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    @media (min-width: 768px) {
+      .mobile-nav { display: none; }
+    }
+
+    .mobile-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .mobile-nav-btn.active {
+      color: var(--accent);
+    }
+
+    /* =========================================================================
+       5. BUTTONS, INPUTS & PILLS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      transition: transform 0.08s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      font-size: 15px;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+    }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-danger-soft {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .input-field {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .input-field:focus { border-color: var(--accent); }
+
+    /* =========================================================================
+       6. PAGE 1: 144-BLOCK MATRIX & TOUCH/SCROLL PROTECTION
+       ========================================================================= */
+    .date-bar {
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .date-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .day-summary-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 76px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .toolbar {
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      gap: 3px;
+    }
+
+    .mode-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .utility-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .horizontal-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .horizontal-strip::-webkit-scrollbar { display: none; }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-surface-2);
+      border: 1.5px solid var(--border-subtle);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+
+    .tag-pill:active { transform: scale(0.96); }
+
+    .tag-pill.active {
+      border-color: var(--text-primary);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
+    }
+
+    .tag-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .matrix-card { padding: 12px; }
+
+    @media (min-width: 640px) {
+      .matrix-card { padding: 16px; }
+    }
+
+    .matrix-header, .hour-row {
+      display: grid;
+      grid-template-columns: 52px repeat(6, minmax(0, 1fr));
+      gap: 5px;
+      align-items: center;
+    }
+
+    @media (min-width: 640px) {
+      .matrix-header, .hour-row {
+        grid-template-columns: 62px repeat(6, minmax(0, 1fr));
+        gap: 7px;
+      }
+    }
+
+    .matrix-header {
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* CRITICAL TOUCH/SCROLL GUARD: pan-y allows vertical scroll without accidental selection */
+    .block-grid-wrap {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: pan-y;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    @media (min-width: 640px) {
+      .block-grid-wrap { gap: 7px; }
+    }
+
+    .block-grid-wrap.drag-locked,
+    .block-grid-wrap.drag-locked .time-block {
+      touch-action: none;
+    }
+
+    .hour-label-btn {
+      height: 100%;
+      min-height: 36px;
+      border-radius: 8px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .hour-label-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .time-block {
+      position: relative;
+      height: 42px;
+      border-radius: 9px;
+      background-color: var(--bg-block-empty);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.08s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .time-block.compact {
+      height: 33px;
+      border-radius: 7px;
+    }
+
+    .time-block:hover { border-color: var(--border-strong); }
+
+    .time-block.selected {
+      outline: 2.5px solid var(--select-ring);
+      outline-offset: -1px;
+      transform: scale(0.94);
+      z-index: 3;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+
+    .time-block.current-now {
+      border: 2px solid #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.26);
+      z-index: 2;
+      animation: pulseNowBlock 2s infinite;
+    }
+
+    @keyframes pulseNowBlock {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28); }
+      50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.10); }
+    }
+
+    .block-icon {
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .time-block.compact .block-icon { font-size: 12px; }
+
+    .block-min-label {
+      font-size: 9px;
+      font-weight: 700;
+      opacity: 0.78;
+      margin-top: 1px;
+    }
+
+    .note-indicator {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #fbbf24;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.65);
+    }
+
+    .floating-dock {
+      position: fixed;
+      bottom: 68px;
+      left: 12px;
+      right: 12px;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    @media (min-width: 768px) {
+      .floating-dock { bottom: 16px; }
+    }
+
+    .floating-dock-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      border-color: var(--select-ring);
+      pointer-events: auto;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    /* =========================================================================
+       7. PAGE 2: STATS & CHRONOLOGICAL TIMELINE
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-grid { gap: 14px; }
+    }
+
+    .kpi-card { padding: 12px 14px; }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-val { font-size: 24px; }
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .stats-two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .stats-two-col { grid-template-columns: 5fr 7fr; }
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 8px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .cat-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: capitalize;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       8. PAGE 3: LIFEOS CLOCK & REMAINING COUNTDOWNS
+       ========================================================================= */
+    .age-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .age-box {
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .age-num {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    @media (min-width: 640px) {
+      .age-num { font-size: 40px; }
+    }
+
+    .totals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .totals-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .years-matrix {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    @media (min-width: 640px) {
+      .years-matrix { grid-template-columns: repeat(20, minmax(0, 1fr)); }
+    }
+
+    .year-cell {
+      height: 13px;
+      border-radius: 3px;
+      background: var(--bg-elevated);
+    }
+
+    .year-cell.lived { background: var(--accent); }
+
+    .year-cell.current {
+      background: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .countdown-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    /* =========================================================================
+       9. PAGE 4: SETTINGS, ICON PICKER, MODAL & IN-APP ALERT BANNER
+       ========================================================================= */
+    .settings-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .settings-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .theme-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .icon-choice {
+      height: 34px;
+      border-radius: 8px;
+      background: var(--bg-surface-2);
+      border: 1.5px solid var(--border-subtle);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-choice.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .swatch-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+    }
+
+    .swatch-btn.selected {
+      border-color: var(--text-primary);
+      transform: scale(1.1);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 60;
+      max-width: calc(100vw - 24px);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      background: #059669;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Strict Startup Login Gate (No Offline Skip) -->
-  <div id="loginGate" class="login-gate hidden">
-    <div class="login-card">
-      <svg viewBox="0 0 64 64" width="60" height="60" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="64" height="64" rx="16" fill="#0b0f19"/>
-        <rect x="4" y="4" width="56" height="56" rx="13" fill="#131b2e" stroke="var(--accent)" stroke-width="2.5"/>
-        <rect x="13" y="13" width="16" height="16" rx="4" fill="var(--accent)"/>
-        <rect x="35" y="13" width="16" height="16" rx="4" fill="#334155"/>
-        <rect x="13" y="35" width="16" height="16" rx="4" fill="#334155"/>
-        <rect x="35" y="35" width="16" height="16" rx="4" fill="var(--accent-2)"/>
-      </svg>
-      <h2 style="margin:12px 0 4px;">BlocOS 144</h2>
-      <p class="muted" style="margin:0 0 18px;">Sign in with Google to continue</p>
-      <button class="btn btn-primary" id="btnGateGoogleLogin" style="width:100%; padding:12px; font-size:14px;">
-        Continue with Google
-      </button>
-      <div id="loginGateError" class="muted" style="color:var(--danger); margin-top:10px; font-size:12px; min-height:16px;"></div>
-    </div>
-  </div>
-
-  <!-- Header -->
-  <header class="topbar">
-    <div class="brand">
-      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="64" height="64" rx="16" fill="#0b0f19"/>
-        <rect x="4" y="4" width="56" height="56" rx="13" fill="#131b2e" stroke="var(--accent)" stroke-width="2.5"/>
-        <rect x="13" y="13" width="16" height="16" rx="4" fill="var(--accent)"/>
-        <rect x="35" y="13" width="16" height="16" rx="4" fill="#334155"/>
-        <rect x="13" y="35" width="16" height="16" rx="4" fill="#334155"/>
-        <rect x="35" y="35" width="16" height="16" rx="4" fill="var(--accent-2)"/>
-      </svg>
-      <div>
-        <div class="brand-title">BlocOS 144</div>
-        <div class="brand-sub" id="liveClockSub">--:--:--</div>
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <!-- Custom Geometric 4-Block SVG Logo -->
+        <svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="#0b0f19" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.5" />
+          <rect x="13" y="13" width="16" height="16" rx="4" fill="#10b981" />
+          <rect x="35" y="13" width="16" height="16" rx="4" fill="#334155" />
+          <rect x="13" y="35" width="16" height="16" rx="4" fill="#334155" />
+          <rect x="35" y="35" width="16" height="16" rx="4" fill="#6366f1" />
+        </svg>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">BlocOS 144</span>
+            <span class="brand-badge mono">v3.0</span>
+          </div>
+          <div class="brand-sub">10-Minute Block Time &amp; LifeOS</div>
+        </div>
       </div>
-    </div>
-    <div class="topbar-right">
-      <button class="pill-btn" id="btnAlertsShortcut" title="Notifications & Alerts">
-        <span class="pill-dot" id="notifDot"></span>
-        <span>Alerts</span>
-      </button>
-      <button class="pill-btn" id="btnQuickTheme" title="Cycle Theme">Theme</button>
-      <div class="avatar-fallback" id="headerAvatar" title="Account">B</div>
+
+      <!-- Desktop 4-Tab Navigation -->
+      <nav class="desktop-nav" aria-label="Main Navigation">
+        <button class="nav-btn active" data-tab="grid">▦ Grid</button>
+        <button class="nav-btn" data-tab="stats">◔ Stats</button>
+        <button class="nav-btn" data-tab="lifeos">⏳ LifeOS</button>
+        <button class="nav-btn" data-tab="settings">⚙ Settings</button>
+      </nav>
+
+      <!-- Header Right: Install Button + Prominent Alerts Pill + Live Digital Clock -->
+      <div class="header-right">
+        <button id="header-install-btn" class="install-header-btn hidden" title="Install BlocOS 144 Full-Screen App">📲 Install</button>
+        <button id="header-alerts-btn" class="alerts-pill-btn" title="Open Notifications & Custom Alerts">
+          <span>🔔 Alerts</span>
+          <span id="header-alerts-dot" class="alerts-dot"></span>
+        </button>
+        <div class="live-pill mono" id="header-live-pill">
+          <span class="live-dot"></span>
+          <span id="header-live-clock">00:00:00</span>
+        </div>
+      </div>
     </div>
   </header>
 
-  <div class="toast" id="toast"></div>
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="container" style="padding-top: 14px;">
 
-  <main class="container">
-    <!-- PAGE 1: 144-BLOCK GRID -->
-    <section class="page active" id="page-grid">
-      <div class="card hero-mini">
-        <div class="hero-mini-row">
+    <!-- ==================== PAGE 1: 144-BLOCK DAILY GRID ==================== -->
+    <section id="view-grid" class="stack-sm">
+
+      <!-- Date Navigator & Day Progress -->
+      <div class="card date-bar">
+        <div class="date-controls">
+          <button id="btn-prev-day" class="btn btn-icon" title="Previous Day">‹</button>
+          <input type="date" id="grid-date-input" class="input-field" aria-label="Select Date" />
+          <button id="btn-next-day" class="btn btn-icon" title="Next Day">›</button>
+          <button id="btn-today" class="btn btn-soft">Today</button>
+          <button id="btn-jump-now" class="btn" title="Jump to Today & Scroll to Current 10-Min Block">🎯 Now</button>
+          <button id="btn-copy-yesterday" class="btn" title="Copy yesterday's blocks into this day">⎘ Copy Yest.</button>
+        </div>
+
+        <div class="day-summary-strip">
           <div>
-            <div class="muted">Current Block</div>
-            <div class="hero-mini-title" id="currentBlockBanner">--:-- • Unassigned</div>
+            <span style="color: var(--text-muted);">Tracked:</span>
+            <strong id="grid-tracked-time" class="mono">0h 00m</strong>
           </div>
-          <div class="badge-accent" id="todayProgressBadge">0 / 144</div>
-        </div>
-        <div class="progress-track mt-8">
-          <div class="progress-fill" id="todayProgressBar" style="width:0%"></div>
+          <span style="color: var(--border-strong);">|</span>
+          <div>
+            <span style="color: var(--text-muted);">Productive:</span>
+            <strong id="grid-prod-time" class="mono" style="color: #38bdf8;">0h 00m</strong>
+          </div>
+          <span style="color: var(--border-strong);">|</span>
+          <div>
+            <strong id="grid-tracked-count" class="mono" style="color: var(--accent);">0</strong>
+            <span style="color: var(--text-muted);">/ 144</span>
+          </div>
+          <div class="progress-track">
+            <div id="grid-progress-fill" class="progress-fill" style="width: 0%;"></div>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="date-row">
-          <button class="btn btn-sm" id="btnPrevDay">‹</button>
-          <input type="date" id="datePicker" class="date-input">
-          <button class="btn btn-sm" id="btnNextDay">›</button>
-          <button class="btn btn-sm" id="btnToday">Today</button>
+      <!-- Quick Activity Tag Palette -->
+      <div class="card" style="padding: 9px 12px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 11px;">
+          <strong id="palette-hint-label" style="color: var(--text-secondary);">Quick Activity Palette (Select blocks below, then tap a tag)</strong>
+          <span id="header-block-num" class="mono" style="color: var(--accent); font-weight: 800;">Block #1 / 144</span>
+        </div>
+        <div class="horizontal-strip" id="quick-tag-strip"></div>
+      </div>
+
+      <!-- Modes & Utility Toolbar -->
+      <div class="card toolbar">
+        <div class="mode-group" role="group" aria-label="Interaction Mode">
+          <button class="mode-btn active" data-mode="select">👆 Select</button>
+          <button class="mode-btn" data-mode="paint">🖌️ Paint</button>
+          <button class="mode-btn" data-mode="erase">🧹 Eraser</button>
         </div>
 
-        <div class="toolbar">
-          <button class="btn btn-sm active" data-mode="select">Select</button>
-          <button class="btn btn-sm" data-mode="paint">Paint</button>
-          <button class="btn btn-sm" data-mode="erase">Eraser</button>
-          <button class="btn btn-sm" id="btnUndo">↶ Undo</button>
-          <button class="btn btn-sm" id="btnRangeModal">Range Fill</button>
-          <button class="btn btn-sm" id="btnTemplatesModal">Templates</button>
-          <button class="btn btn-sm" id="btnClearSel">Clear</button>
+        <div class="utility-group">
+          <button id="btn-range-fill" class="btn">↔ Range</button>
+          <button id="btn-note-toolbar" class="btn">📝 Note</button>
+          <button id="btn-templates" class="btn">📋 Templates</button>
+          <button id="btn-undo" class="btn" disabled title="Undo">↩ Undo</button>
+          <button id="btn-clear-toolbar" class="btn btn-danger-soft" title="Clear selected blocks or full day">🧹 Clear</button>
         </div>
+      </div>
 
-        <div class="tag-strip" id="tagStrip"></div>
-        <div class="muted" style="margin-bottom:8px;">
-          Tap block to select/paint • Hold 220ms &amp; drag for multi-select • Tap hour label for full 60m.
+      <!-- Quick Block Inspector -->
+      <div id="inspector-bar" class="card hidden" style="padding: 9px 12px; border-color: var(--select-ring);">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px;">
+            <span id="inspector-time" class="mono" style="padding: 2px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 800;">00:00 – 00:10</span>
+            <strong id="inspector-tag-name">Unassigned</strong>
+            <span id="inspector-note-text" style="color: var(--warning); font-style: italic;"></span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button id="inspector-note-btn" class="btn">📝 Edit Note</button>
+            <button id="inspector-close-btn" class="btn btn-icon">✕</button>
+          </div>
         </div>
+      </div>
 
-        <div class="grid-wrap" id="blocksGrid"></div>
+      <!-- 24 Hours x 6 Blocks = 144 Ten-Minute Blocks Matrix -->
+      <div class="card matrix-card">
+        <div class="matrix-header mono">
+          <div>HOUR</div>
+          <div>:00</div>
+          <div>:10</div>
+          <div>:20</div>
+          <div>:30</div>
+          <div>:40</div>
+          <div>:50</div>
+        </div>
+        <div id="blocks-matrix" class="block-grid-wrap"></div>
+        <p style="margin: 10px 0 0; text-align: center; font-size: 11px; color: var(--text-muted);">
+          Scroll vertically freely • Tap a block to select • Press &amp; hold 0.22s to drag-select • Tap an Hour label for full 60m
+        </p>
       </div>
     </section>
 
-    <!-- PAGE 2: STATISTICS -->
-    <section class="page" id="page-stats">
+    <!-- ==================== PAGE 2: DAILY STATISTICS ==================== -->
+    <section id="view-stats" class="hidden stack-md">
+      <div class="card date-bar">
+        <div>
+          <div style="font-size: 16px; font-weight: 800;">Daily Time Analytics</div>
+          <div id="stats-date-subtitle" style="font-size: 12px; color: var(--text-secondary);">—</div>
+        </div>
+        <div class="date-controls">
+          <button id="stats-prev-day" class="btn btn-icon" title="Previous Day">‹</button>
+          <button id="stats-yesterday" class="btn">Yesterday</button>
+          <button id="stats-today" class="btn btn-soft">Today</button>
+          <button id="stats-next-day" class="btn btn-icon" title="Next Day">›</button>
+        </div>
+      </div>
+
+      <!-- 3 KPI Cards -->
       <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-val" id="kpiTracked">0h</div>
-          <div class="kpi-lbl">Tracked</div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Tracked Time</div>
+          <div id="kpi-total-time" class="kpi-val mono">0h 00m</div>
+          <div id="kpi-total-pct" class="kpi-sub" style="color: var(--accent); font-weight: 700;">0 / 144 blocks</div>
         </div>
-        <div class="kpi">
-          <div class="kpi-val" id="kpiProductive" style="color:var(--accent);">0h</div>
-          <div class="kpi-lbl">Productive</div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Productive Time</div>
+          <div id="kpi-prod-time" class="kpi-val mono" style="color: #38bdf8;">0h 00m</div>
+          <div id="kpi-prod-pct" class="kpi-sub">0% focus</div>
         </div>
-        <div class="kpi">
-          <div class="kpi-val" id="kpiOpen">24h</div>
-          <div class="kpi-lbl">Open Time</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 class="card-title">
-          <span>Activity Distribution</span>
-          <span class="muted" id="statsDateLabel">--</span>
-        </h3>
-        <div class="chart-wrap">
-          <canvas id="statsChart" width="220" height="220"></canvas>
-        </div>
-        <div id="statsBreakdown"></div>
-      </div>
-
-      <div class="card">
-        <h3 class="card-title">Chronological Timeline</h3>
-        <div id="statsTimeline"></div>
-      </div>
-    </section>
-
-    <!-- PAGE 3: LIFEOS -->
-    <section class="page" id="page-lifeos">
-      <div class="card">
-        <h3 class="card-title">Date of Birth &amp; Lifespan Goal</h3>
-        <div class="row-flex">
-          <input type="date" id="dobInput">
-          <input type="number" id="lifespanInput" min="40" max="120" value="80" style="width:90px;" title="Target Lifespan Years">
-          <button class="btn btn-primary" id="btnSaveDob">Save</button>
+        <div class="card kpi-card">
+          <div class="kpi-label">Open Time</div>
+          <div id="kpi-open-time" class="kpi-val mono">24h 00m</div>
+          <div id="kpi-open-blocks" class="kpi-sub">144 blocks unlogged</div>
         </div>
       </div>
 
-      <div class="life-hero">
-        <div class="muted">Time Lived So Far</div>
-        <div class="life-big" id="lifeAgeBig">-- Years, -- Months, -- Days</div>
-        <div class="muted mt-8" id="lifeTotalsSub">Set your date of birth above</div>
-        <div class="progress-track mt-10">
-          <div class="progress-fill" id="lifeProgressBar" style="width:0%"></div>
-        </div>
-        <div class="muted mt-6" id="lifePctLabel">--% of target lifespan completed</div>
-      </div>
-
-      <div class="card">
-        <h3 class="card-title">Live Remaining Countdowns</h3>
-        <div class="countdown-grid">
-          <div class="cd-box">
-            <div class="cd-val" id="cdYearDays">--</div>
-            <div class="muted">Days Left in Year</div>
-          </div>
-          <div class="cd-box">
-            <div class="cd-val" id="cdMonthDays">--</div>
-            <div class="muted">Days Left in Month</div>
-          </div>
-          <div class="cd-box">
-            <div class="cd-val" id="cdTodayTime">--:--</div>
-            <div class="muted">Time Left Today</div>
-          </div>
-          <div class="cd-box">
-            <div class="cd-val" id="cdBlocksLeft">--</div>
-            <div class="muted">10-Min Blocks Left</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 class="card-title">
-          <span>Life Years Matrix</span>
-          <span class="muted" id="yearsMatrixSub">80 Years</span>
-        </h3>
-        <div class="years-grid" id="yearsGrid"></div>
-      </div>
-    </section>
-
-    <!-- PAGE 4: SETTINGS -->
-    <section class="page" id="page-settings">
-      <!-- Cloud Account -->
-      <div class="card">
-        <h3 class="card-title">Google Account &amp; Cloud Sync</h3>
-        <div class="setting-row">
-          <div class="row-flex">
-            <div class="avatar-fallback" id="settingsAvatar">B</div>
-            <div>
-              <div style="font-weight:700;" id="authUserName">Local Mode (Offline)</div>
-              <div class="muted" id="authUserEmail">Sign in to sync via Firestore</div>
+      <!-- HiDPI Donut Chart & Sorted Activity Breakdown -->
+      <div class="stats-two-col">
+        <div class="card" style="padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div style="font-size: 14px; font-weight: 800;">Distribution Ring</div>
+          <div class="donut-wrap">
+            <canvas id="stats-donut-canvas" style="width: 210px; height: 210px;"></canvas>
+            <div class="donut-center">
+              <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Logged</span>
+              <strong id="donut-center-hm" class="mono" style="font-size: 20px;">0h 00m</strong>
+              <span id="donut-center-blocks" class="mono" style="font-size: 11px; color: var(--accent);">0 / 144</span>
             </div>
           </div>
-          <button class="btn btn-primary btn-sm" id="btnGoogleAuth">Sign In</button>
+          <div id="donut-legend" style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;"></div>
+        </div>
+
+        <div class="card" style="padding: 16px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <span style="font-size: 14px; font-weight: 800;">Activity Breakdown</span>
+            <span style="font-size: 11px; color: var(--text-muted);">1 block = 10m</span>
+          </div>
+          <div id="stats-breakdown-list" class="stack-sm"></div>
         </div>
       </div>
 
-      <!-- Themes -->
-      <div class="card">
-        <h3 class="card-title">Theme &amp; Appearance</h3>
-        <div class="theme-grid" id="themeGrid">
-          <button class="theme-card" data-set-theme="dark">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#0b0f19,#10b981);"></span>
-            <span>Midnight Dark</span>
-          </button>
-          <button class="theme-card" data-set-theme="oled">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#000000,#22c55e);"></span>
-            <span>OLED Black</span>
-          </button>
-          <button class="theme-card" data-set-theme="light">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc,#059669);border:1px solid #cbd5e1;"></span>
-            <span>Clean Light</span>
-          </button>
-          <button class="theme-card" data-set-theme="forest">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#071a14,#34d399);"></span>
-            <span>Emerald Forest</span>
-          </button>
-          <button class="theme-card" data-set-theme="cyber">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#0f0720,#a855f7);"></span>
-            <span>Cyber Purple</span>
-          </button>
+      <!-- Chronological Timeline -->
+      <div class="card" style="padding: 16px;">
+        <div style="margin-bottom: 12px;">
+          <div style="font-size: 14px; font-weight: 800;">Chronological Timeline</div>
+          <div style="font-size: 11px; color: var(--text-muted);">Consecutive 10-minute blocks of the same activity merged into clean time ranges</div>
+        </div>
+        <div id="stats-timeline-list" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: LIFEOS ==================== -->
+    <section id="view-lifeos" class="hidden stack-md">
+      <div class="card stack-md" style="padding: 18px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+          <div>
+            <div style="font-size: 16px; font-weight: 800;">⏳ LifeOS — Exact Age &amp; Time Lived</div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Every day gives 144 ten-minute blocks. Track how far you have come and what remains.</div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <input type="date" id="lifeos-dob-input" class="input-field" aria-label="Date of Birth" />
+            <button id="btn-save-dob" class="btn btn-accent">Save DOB</button>
+          </div>
+        </div>
+
+        <div class="age-hero-grid">
+          <div class="card-sub age-box">
+            <div id="life-years" class="age-num mono" style="color: var(--accent);">—</div>
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); margin-top: 4px;">Years</div>
+          </div>
+          <div class="card-sub age-box">
+            <div id="life-months" class="age-num mono" style="color: #38bdf8;">—</div>
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); margin-top: 4px;">Months</div>
+          </div>
+          <div class="card-sub age-box">
+            <div id="life-days" class="age-num mono" style="color: #a78bfa;">—</div>
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); margin-top: 4px;">Days</div>
+          </div>
+        </div>
+
+        <div class="card-sub" style="padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">Live Clock Since Birth:</span>
+          <span id="life-live-hms" class="mono" style="font-size: 15px; font-weight: 800; color: var(--text-primary);">Set your Date of Birth above to calculate</span>
+        </div>
+
+        <div class="totals-grid">
+          <div class="card-sub" style="padding: 10px 12px;">
+            <div style="font-size: 11px; color: var(--text-muted);">Total Months</div>
+            <div id="tot-months" class="mono" style="font-size: 16px; font-weight: 800; margin-top: 2px;">—</div>
+          </div>
+          <div class="card-sub" style="padding: 10px 12px;">
+            <div style="font-size: 11px; color: var(--text-muted);">Total Weeks</div>
+            <div id="tot-weeks" class="mono" style="font-size: 16px; font-weight: 800; margin-top: 2px;">—</div>
+          </div>
+          <div class="card-sub" style="padding: 10px 12px;">
+            <div style="font-size: 11px; color: var(--text-muted);">Total Days</div>
+            <div id="tot-days" class="mono" style="font-size: 16px; font-weight: 800; margin-top: 2px;">—</div>
+          </div>
+          <div class="card-sub" style="padding: 10px 12px;">
+            <div style="font-size: 11px; color: var(--text-muted);">Total Hours</div>
+            <div id="tot-hours" class="mono" style="font-size: 16px; font-weight: 800; margin-top: 2px;">—</div>
+          </div>
+        </div>
+
+        <div class="card-sub" style="padding: 12px 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12px;">
+            <strong style="color: var(--text-secondary);">80-Year Life Grid</strong>
+            <span id="life-horizon-pct" class="mono" style="font-weight: 800; color: var(--accent);">0%</span>
+          </div>
+          <div id="life-years-matrix" class="years-matrix"></div>
         </div>
       </div>
 
-      <!-- Offline + Background Notifications -->
-      <div class="card">
-        <h3 class="card-title">
-          <span>Notifications &amp; Offline Alarms</span>
-          <button class="btn btn-primary btn-sm" id="btnTestNotif">Test Alert</button>
-        </h3>
-        <div class="setting-row">
+      <!-- Live Real-Time Countdowns -->
+      <div class="card stack-md" style="padding: 18px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
           <div>
-            <div>Block Start &amp; End Alerts</div>
-            <div class="muted">Works online &amp; offline in background (Native Alarm)</div>
+            <div style="font-size: 16px; font-weight: 800;">⏱️ Remaining Time Countdowns</div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Updating every second from your live system clock</div>
           </div>
-          <div class="toggle" id="togNotifEnabled"></div>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div>Only Assigned Blocks</div>
-            <div class="muted">Mute alerts on empty/untracked blocks</div>
-          </div>
-          <div class="toggle" id="togNotifAssignedOnly"></div>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div>Sound Chime (In-App)</div>
-            <div class="muted">Play soft chime on block transition</div>
-          </div>
-          <div class="toggle" id="togSoundChime"></div>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div>Keep Screen Awake</div>
-            <div class="muted">Prevent sleep during active study blocks</div>
-          </div>
-          <div class="toggle" id="togWakeLock"></div>
+          <span id="system-clock-badge" class="mono" style="padding: 5px 10px; border-radius: 8px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); font-size: 12px; font-weight: 800;">00:00:00</span>
         </div>
 
-        <div class="mt-10">
-          <div class="muted" style="margin-bottom:6px; font-weight:700;">Daily Custom Reminders (Exact Alarm)</div>
-          <div class="row-flex">
-            <input type="time" id="customNotifTime" style="width:125px;">
-            <input type="text" id="customNotifTitle" placeholder="Reminder title...">
-            <button class="btn btn-primary btn-sm" id="btnAddCustomNotif">Add</button>
+        <div class="countdown-grid">
+          <div class="card-sub stack-sm" style="padding: 14px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 800;">
+              <span style="color: var(--text-muted); text-transform: uppercase;">Remaining in <span id="rem-yr-label">2026</span></span>
+              <span id="rem-yr-pct" class="mono" style="color: #a78bfa;">0% left</span>
+            </div>
+            <div id="rem-yr-main" class="mono" style="font-size: 20px; font-weight: 800;">0m 0d</div>
+            <div id="rem-yr-sub" class="mono" style="font-size: 11px; color: var(--text-secondary);">00h 00m 00s</div>
+            <div class="progress-track" style="width: 100%;">
+              <div id="rem-yr-bar" class="progress-fill" style="width: 0%; background: #a78bfa;"></div>
+            </div>
           </div>
-          <div id="customNotifList" class="mt-8"></div>
-        </div>
-      </div>
 
-      <!-- Activity Tags -->
-      <div class="card">
-        <h3 class="card-title">Manage Activity Tags</h3>
-        <div class="row-flex" style="margin-bottom:10px;">
-          <input type="text" id="newTagIcon" placeholder="Icon" style="width:60px; text-align:center;" value="🎯">
-          <input type="text" id="newTagName" placeholder="Tag name">
-          <input type="color" id="newTagColor" value="#10b981" style="width:46px; height:40px; padding:2px;">
-          <button class="btn btn-primary btn-sm" id="btnAddTag">Add</button>
-        </div>
-        <div id="tagsManagerList"></div>
-      </div>
+          <div class="card-sub stack-sm" style="padding: 14px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 800;">
+              <span style="color: var(--text-muted); text-transform: uppercase;">Remaining in <span id="rem-mo-label">Month</span></span>
+              <span id="rem-mo-pct" class="mono" style="color: #38bdf8;">0% left</span>
+            </div>
+            <div id="rem-mo-main" class="mono" style="font-size: 20px; font-weight: 800;">0d 00h</div>
+            <div id="rem-mo-sub" class="mono" style="font-size: 11px; color: var(--text-secondary);">00m 00s remaining</div>
+            <div class="progress-track" style="width: 100%;">
+              <div id="rem-mo-bar" class="progress-fill" style="width: 0%; background: #38bdf8;"></div>
+            </div>
+          </div>
 
-      <!-- Backup & Data -->
-      <div class="card">
-        <h3 class="card-title">Local Data &amp; Backup</h3>
-        <div class="toolbar">
-          <button class="btn btn-sm" id="btnExportJson">Export JSON Backup</button>
-          <button class="btn btn-sm" id="btnImportJson">Import JSON</button>
-          <input type="file" id="importFileInput" accept=".json" style="display:none;">
-          <button class="btn btn-danger btn-sm" id="btnResetDay">Reset Current Day</button>
+          <div class="card-sub stack-sm" style="padding: 14px; border-color: rgba(16, 185, 129, 0.35);">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800;">
+              <span style="color: var(--accent); text-transform: uppercase;">Remaining Today</span>
+              <span id="rem-day-blocks" class="mono" style="padding: 2px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent);">0 / 144 blocks</span>
+            </div>
+            <div id="rem-day-main" class="mono" style="font-size: 20px; font-weight: 800;">00h 00m 00s</div>
+            <div id="rem-day-sub" class="mono" style="font-size: 11px; color: var(--text-secondary);">Until midnight (24:00)</div>
+            <div class="progress-track" style="width: 100%;">
+              <div id="rem-day-bar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- ==================== PAGE 4: SETTINGS & NOTIFICATIONS MANAGER ==================== -->
+    <section id="view-settings" class="hidden stack-md">
+
+      <!-- SECTION A: NOTIFICATIONS & CUSTOM ALERTS -->
+      <div id="settings-notifications-card" class="card stack-md" style="padding: 16px; border-color: rgba(16, 185, 129, 0.35);">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-size: 16px; font-weight: 800;">🔔 Notifications &amp; Custom Alerts</span>
+              <span id="notif-perm-badge" class="cat-badge">Permission: Default</span>
+            </div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">Android ServiceWorker push notifications, synthesized chimes, and custom scheduled reminders</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <button id="btn-enable-sys-notif" class="btn btn-accent">Enable System Notifications</button>
+            <button id="btn-test-notif" class="btn btn-soft">🔊 Test Alert &amp; Sound</button>
+          </div>
+        </div>
+
+        <div class="settings-grid-2">
+          <label class="card-sub" style="padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+            <span style="font-size: 12px; font-weight: 700;">Block End Alert (:00, :10, :20, :30, :40, :50)</span>
+            <input type="checkbox" id="chk-notif-end" style="width: 16px; height: 16px;" />
+          </label>
+
+          <label class="card-sub" style="padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+            <span style="font-size: 12px; font-weight: 700;">Block Start Alert (:00, :10, :20, :30, :40, :50)</span>
+            <input type="checkbox" id="chk-notif-start" style="width: 16px; height: 16px;" />
+          </label>
+
+          <div class="card-sub" style="padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span style="font-size: 12px; font-weight: 700;">Block Alert Scope</span>
+            <select id="sel-notif-mode" class="input-field" style="padding: 4px 8px; font-size: 12px;">
+              <option value="all">All 10-Min Blocks</option>
+              <option value="assigned">Assigned Blocks Only</option>
+            </select>
+          </div>
+
+          <div class="card-sub" style="padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span style="font-size: 12px; font-weight: 700;">Sound Chime</span>
+            <select id="sel-notif-chime" class="input-field" style="padding: 4px 8px; font-size: 12px;">
+              <option value="bell">Bell</option>
+              <option value="dual">Dual Chime</option>
+              <option value="pulse">Soft Pulse</option>
+              <option value="silent">Silent</option>
+            </select>
+          </div>
+
+          <label class="card-sub" style="padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+            <span style="font-size: 12px; font-weight: 700;">Vibration</span>
+            <input type="checkbox" id="chk-notif-vibrate" style="width: 16px; height: 16px;" />
+          </label>
+
+          <label class="card-sub" style="padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+            <span style="font-size: 12px; font-weight: 700;">Keep Screen Awake (Wake Lock)</span>
+            <input type="checkbox" id="chk-wake-lock" style="width: 16px; height: 16px;" />
+          </label>
+        </div>
+
+        <!-- Custom Notifications Builder -->
+        <div class="stack-sm" style="border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+          <div style="font-size: 13px; font-weight: 800;">Custom Notifications</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px;">
+            <input type="text" id="custom-notif-title" class="input-field" placeholder="Title (e.g., Drink Water)" />
+            <input type="time" id="custom-notif-time" class="input-field mono" aria-label="Time" />
+            <input type="text" id="custom-notif-msg" class="input-field" placeholder="Optional Message" />
+            <select id="custom-notif-repeat" class="input-field" aria-label="Repeat">
+              <option value="daily">Daily</option>
+              <option value="once">Once Today</option>
+            </select>
+          </div>
+          <div style="display: flex; justify-content: flex-end;">
+            <button id="btn-add-custom-notif" class="btn btn-accent">＋ Add Custom Notification</button>
+          </div>
+          <div id="custom-notifs-list" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <!-- SECTION B: TAGS & ICONS CUSTOMIZER -->
+      <div class="card stack-md" style="padding: 16px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+          <div>
+            <div style="font-size: 16px; font-weight: 800;">Tags &amp; Icons Customizer</div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Add, edit, reorder, or remove activity tags, emojis, colors, and productivity categories</div>
+          </div>
+          <button id="btn-new-tag" class="btn btn-accent">＋ Add New Tag</button>
+        </div>
+        <div id="settings-tags-list" class="stack-sm"></div>
+      </div>
+
+      <!-- SECTION C: APPEARANCE & GRID SETTINGS -->
+      <div class="card stack-md" style="padding: 16px;">
+        <div style="font-size: 16px; font-weight: 800;">Appearance &amp; Grid Settings</div>
+
+        <div>
+          <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px;">Theme</div>
+          <div class="theme-grid">
+            <button class="btn theme-choice" data-theme-val="obsidian">🌑 Midnight Obsidian</button>
+            <button class="btn theme-choice" data-theme-val="emerald">🌲 Emerald Dark</button>
+            <button class="btn theme-choice" data-theme-val="slate">💠 Slate Minimal</button>
+            <button class="btn theme-choice" data-theme-val="warm">📜 Warm Light</button>
+          </div>
+        </div>
+
+        <div class="settings-grid-2">
+          <div>
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px;">Time Format</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              <button class="btn clock-fmt-btn" data-fmt="12h">12h (AM/PM)</button>
+              <button class="btn clock-fmt-btn" data-fmt="24h">24h</button>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px;">Block Size</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              <button class="btn density-btn" data-density="comfortable">Comfortable</button>
+              <button class="btn density-btn" data-density="compact">Compact</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="card-sub" style="padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+          <span style="font-size: 12px; font-weight: 700;">Show Tag Icons in Grid</span>
+          <input type="checkbox" id="chk-show-icons" style="width: 16px; height: 16px;" />
+        </label>
+      </div>
+
+      <!-- SECTION D: DATA & GITHUB DEPLOYMENT TOOLS -->
+      <div class="card stack-md" style="padding: 16px;">
+        <div>
+          <div style="font-size: 16px; font-weight: 800;">Data &amp; GitHub Deployment Tools</div>
+          <div style="font-size: 12px; color: var(--text-secondary);">All your data stays safely on your device in <code class="mono">localStorage</code>.</div>
+        </div>
+
+        <div class="settings-grid-2">
+          <button id="btn-export-json" class="btn" style="padding: 11px 14px;">💾 Export JSON Backup</button>
+          <label class="btn" style="padding: 11px 14px; cursor: pointer;">
+            📂 Import JSON Backup
+            <input type="file" id="input-import-json" accept=".json" class="hidden" />
+          </label>
+          <button id="btn-copy-html" class="btn btn-soft" style="padding: 11px 14px;">📋 Copy Complete index.html</button>
+          <button id="btn-download-standalone" class="btn btn-accent" style="padding: 11px 14px;">⬇️ Download index.html</button>
+          <button id="btn-refresh-cache" class="btn" style="padding: 11px 14px;">🔄 Refresh App Cache</button>
+          <button id="btn-reset-all" class="btn btn-danger-soft" style="padding: 11px 14px;">⚠️ Reset All Data</button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- Floating Selection Bar -->
-  <div class="selection-bar" id="selectionBar">
-    <div style="font-size:13px; font-weight:700;" id="selectionCount">0 blocks</div>
-    <div class="row-flex">
-      <button class="btn btn-sm" id="btnAddNote">Note</button>
-      <button class="btn btn-primary btn-sm" id="btnApplyTag">Assign</button>
-      <button class="btn btn-danger btn-sm" id="btnEraseSel">Erase</button>
+  <!-- ==================== FLOATING SELECTION ACTION BAR ==================== -->
+  <div id="selection-dock" class="floating-dock hidden">
+    <div class="card floating-dock-inner stack-sm">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+          <span id="dock-count-badge" class="mono" style="padding: 3px 8px; border-radius: 7px; background: #0284c7; color: #ffffff; font-weight: 800;">0 blocks</span>
+          <strong id="dock-duration-text" class="mono" style="color: var(--text-secondary);">0m</strong>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <button id="dock-btn-note" class="btn">📝 Note</button>
+          <button id="dock-btn-clear" class="btn btn-danger-soft">Clear</button>
+          <button id="dock-btn-deselect" class="btn">Deselect</button>
+        </div>
+      </div>
+      <div id="dock-tag-pills" class="horizontal-strip"></div>
     </div>
   </div>
 
-  <!-- Fixed Bottom Nav -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="grid"><span class="nav-icon">▦</span><span>Grid</span></button>
-    <button class="nav-btn" data-tab="stats"><span class="nav-icon">◔</span><span>Stats</span></button>
-    <button class="nav-btn" data-tab="lifeos"><span class="nav-icon">◷</span><span>LifeOS</span></button>
-    <button class="nav-btn" data-tab="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="mobile-nav" aria-label="Mobile Navigation">
+    <button class="mobile-nav-btn active" data-tab="grid"><span style="font-size: 16px;">▦</span><span>Grid</span></button>
+    <button class="mobile-nav-btn" data-tab="stats"><span style="font-size: 16px;">◔</span><span>Stats</span></button>
+    <button class="mobile-nav-btn" data-tab="lifeos"><span style="font-size: 16px;">⏳</span><span>LifeOS</span></button>
+    <button class="mobile-nav-btn" data-tab="settings"><span style="font-size: 16px;">⚙</span><span>Settings</span></button>
   </nav>
 
-  <!-- Bottom-Sheet Modal -->
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal-sheet" id="modalSheet"></div>
+  <!-- ==================== UNIVERSAL MODAL ==================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="card modal-card stack-md">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+        <strong id="modal-title" style="font-size: 15px;">Modal</strong>
+        <button id="modal-close" class="btn btn-icon">✕</button>
+      </div>
+      <div id="modal-body" class="stack-sm"></div>
+    </div>
   </div>
 
-  <!-- Core App Script -->
-  <script src="app.js"></script>
+  <!-- ==================== IN-APP TOP ALERT BANNER / TOAST ==================== -->
+  <div id="toast" class="toast">Saved</div>
 
-  <!-- Firebase Auth & Firestore Sync Hook -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         1. CONSTANTS, CURATED ICON LIBRARY & DEFAULT DATA
+         ========================================================================= */
+      const STORAGE_KEY = 'blocos144_v3';
+      const LEGACY_KEYS = ['blocos144_v1', 'blocos_144_prod_v1'];
+
+      const ICON_LIBRARY = [
+        '📚', '💼', '💻', '💪', '📖', '😴', '🍽️', '🚗', '🎮',
+        '🧘', '🎯', '✍️', '🧠', '🏃', '🎨', '🎵', '🧹', '👨‍👩‍👧',
+        '📞', '🌿', '⚡', '🔬', '📊', '🛠️', '☕', '🚿', '🛒',
+        '🎬', '🙏', '🌙', '📝', '🎓', '🏋️', '🚴', '🧩', '💡'
+      ];
+
+      const COLOR_PALETTE = [
+        '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ec4899',
+        '#06b6d4', '#f97316', '#6366f1', '#14b8a6', '#ef4444',
+        '#84cc16', '#64748b'
+      ];
+
+      const DEFAULT_TAGS = [
+        { id: 'tag_focus', name: 'Deep Focus / Study', icon: '📚', color: '#3b82f6', category: 'productive' },
+        { id: 'tag_work', name: 'Work / Projects', icon: '💼', color: '#10b981', category: 'productive' },
+        { id: 'tag_code', name: 'Coding / Skills', icon: '💻', color: '#8b5cf6', category: 'productive' },
+        { id: 'tag_fitness', name: 'Workout / Health', icon: '💪', color: '#f97316', category: 'neutral' },
+        { id: 'tag_read', name: 'Reading', icon: '📖', color: '#06b6d4', category: 'neutral' },
+        { id: 'tag_sleep', name: 'Sleep', icon: '😴', color: '#6366f1', category: 'rest' },
+        { id: 'tag_routine', name: 'Meals & Routine', icon: '🍽️', color: '#14b8a6', category: 'neutral' },
+        { id: 'tag_commute', name: 'Commute / Errands', icon: '🚗', color: '#64748b', category: 'neutral' },
+        { id: 'tag_leisure', name: 'Rest / Leisure', icon: '🎮', color: '#ec4899', category: 'rest' }
+      ];
+
+      const DEFAULT_TEMPLATES = [
+        {
+          id: 'tpl_morning_ritual',
+          name: 'Morning Power Routine (06:00–09:00)',
+          blocks: {
+            36: 'tag_routine', 37: 'tag_routine', 38: 'tag_routine',
+            39: 'tag_fitness', 40: 'tag_fitness', 41: 'tag_fitness',
+            42: 'tag_focus', 43: 'tag_focus', 44: 'tag_focus',
+            45: 'tag_focus', 46: 'tag_focus', 47: 'tag_focus',
+            48: 'tag_focus', 49: 'tag_focus', 50: 'tag_focus',
+            51: 'tag_routine', 52: 'tag_routine', 53: 'tag_routine'
+          }
+        },
+        {
+          id: 'tpl_night_sleep',
+          name: 'Standard Sleep Block (23:00–06:00)',
+          blocks: (() => {
+            const b = {};
+            for (let i = 0; i < 36; i++) b[i] = 'tag_sleep';
+            for (let i = 138; i < 144; i++) b[i] = 'tag_sleep';
+            return b;
+          })()
+        }
+      ];
+
+      function createDefaultState() {
+        return {
+          tags: JSON.parse(JSON.stringify(DEFAULT_TAGS)),
+          days: {},
+          templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
+          customNotifications: [],
+          settings: {
+            theme: 'obsidian',
+            clockFormat: '24h',
+            density: 'comfortable',
+            showIcons: true,
+            dob: '',
+            lifespan: 80,
+            notifEnabled: false,
+            notifEnd: true,
+            notifStart: true,
+            notifMode: 'all',
+            notifChime: 'bell',
+            notifVibrate: true,
+            keepAwake: false
+          }
+        };
+      }
+
+      /* =========================================================================
+         2. DEFENSIVE LOCALSTORAGE PERSISTENCE
+         ========================================================================= */
+      function loadState() {
+        try {
+          let raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (const key of LEGACY_KEYS) {
+              raw = window.localStorage.getItem(key);
+              if (raw) break;
+            }
+          }
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return createDefaultState();
+          const def = createDefaultState();
+          return {
+            tags: Array.isArray(parsed.tags) && parsed.tags.length > 0 ? parsed.tags : def.tags,
+            days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
+            templates: Array.isArray(parsed.templates) ? parsed.templates : def.templates,
+            customNotifications: Array.isArray(parsed.customNotifications) ? parsed.customNotifications : [],
+            settings: { ...def.settings, ...(parsed.settings || {}) }
+          };
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          showToast('Storage full or restricted in this browser', true);
+        }
+      }
+
+      /* =========================================================================
+         3. ANDROID CHROME SERVICEWORKER NOTIFICATION & WEB AUDIO ENGINE
+         ========================================================================= */
+      let wakeLockSentinel = null;
+      let lastProcessedBoundaryKey = '';
+      let lastProcessedCustomKey = '';
+
+      function playChime(forcedType) {
+        const chimeType = forcedType || appState.settings.notifChime || 'bell';
+        if (chimeType === 'silent') return;
+
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+
+          const tone = (freq, offset, dur, gainPeak = 0.16, wave = 'sine') => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = wave;
+            osc.frequency.setValueAtTime(freq, now + offset);
+            gain.gain.setValueAtTime(0.0001, now + offset);
+            gain.gain.exponentialRampToValueAtTime(gainPeak, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + dur + 0.02);
+          };
+
+          if (chimeType === 'bell') {
+            tone(880, 0, 0.36, 0.18, 'sine');
+            tone(1318.5, 0.02, 0.28, 0.08, 'triangle');
+          } else if (chimeType === 'dual') {
+            tone(587.33, 0, 0.18, 0.16, 'sine');
+            tone(880, 0.15, 0.28, 0.18, 'sine');
+          } else if (chimeType === 'pulse') {
+            tone(440, 0, 0.12, 0.14, 'triangle');
+            tone(440, 0.16, 0.12, 0.14, 'triangle');
+            tone(554.37, 0.32, 0.22, 0.15, 'triangle');
+          }
+
+          setTimeout(() => {
+            try { ctx.close(); } catch (_) {}
+          }, 950);
+        } catch (_) {}
+      }
+
+      /**
+       * CRITICAL ANDROID CHROME FIX:
+       * Always invoke ServiceWorkerRegistration.showNotification() first so Android Chrome
+       * never throws TypeError: Illegal constructor on new Notification().
+       */
+      function dispatchNotification(title, body, tag) {
+        // 1. Always show sleek in-app top toast alert banner
+        showToast(`${title} — ${body}`);
+
+        // 2. Play synthesized Web Audio chime
+        playChime();
+
+        // 3. Trigger vibration if enabled
+        if (appState.settings.notifVibrate && navigator.vibrate) {
+          try { navigator.vibrate([200, 100, 200]); } catch (_) {}
+        }
+
+        // 4. Fire OS / Android ServiceWorker Notification
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230b0f19'/%3E%3Crect x='42' y='42' width='46' height='46' rx='12' fill='%2310b981'/%3E%3Crect x='104' y='42' width='46' height='46' rx='12' fill='%23334155'/%3E%3Crect x='42' y='104' width='46' height='46' rx='12' fill='%23334155'/%3E%3Crect x='104' y='104' width='46' height='46' rx='12' fill='%236366f1'/%3E%3C/svg%3E";
+        const options = {
+          body,
+          tag,
+          renotify: true,
+          vibrate: appState.settings.notifVibrate ? [200, 100, 200] : undefined,
+          icon: iconSvg,
+          badge: iconSvg
+        };
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.ready
+            .then((reg) => {
+              if (reg && typeof reg.showNotification === 'function') {
+                return reg.showNotification(title, options);
+              }
+              try { new Notification(title, options); } catch (_) {}
+            })
+            .catch(() => {
+              try { new Notification(title, options); } catch (_) {}
+            });
+        } else {
+          try { new Notification(title, options); } catch (_) {}
+        }
+      }
+
+      async function enableSystemNotifications() {
+        if (!('Notification' in window)) {
+          appState.settings.notifEnabled = true;
+          saveState();
+          updateNotificationUI();
+          showToast('System Notification API unavailable; in-app + sound alerts active');
+          return;
+        }
+
+        if (Notification.permission === 'denied') {
+          updateNotificationUI();
+          showToast('Blocked in Chrome Site Settings — tap lock icon in URL bar to allow', true);
+          return;
+        }
+
+        try {
+          const perm = Notification.permission === 'granted'
+            ? 'granted'
+            : await Notification.requestPermission();
+
+          if (perm === 'granted') {
+            appState.settings.notifEnabled = true;
+            saveState();
+            updateNotificationUI();
+            dispatchNotification('🔔 BlocOS 144 Alerts Active', 'You will receive alerts at 10-minute block boundaries & custom reminders.', 'blocos-enabled');
+          } else {
+            updateNotificationUI();
+            showToast('Permission not granted — in-app & sound alerts remain available', true);
+          }
+        } catch (err) {
+          updateNotificationUI();
+          showToast('Could not request notification permission', true);
+        }
+      }
+
+      function updateNotificationUI() {
+        const dot = document.getElementById('header-alerts-dot');
+        const permBadge = document.getElementById('notif-perm-badge');
+        const enableBtn = document.getElementById('btn-enable-sys-notif');
+        const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+        const isActive = (perm === 'granted' || perm === 'unsupported') &&
+          (appState.settings.notifEnd || appState.settings.notifStart || (appState.customNotifications || []).some(c => c.enabled));
+
+        if (dot) dot.classList.toggle('active', Boolean(isActive));
+
+        if (permBadge) {
+          if (perm === 'granted') {
+            permBadge.textContent = 'Permission: Granted ✓';
+            permBadge.style.color = 'var(--accent)';
+          } else if (perm === 'denied') {
+            permBadge.textContent = 'Permission: Denied (Check Browser Settings)';
+            permBadge.style.color = 'var(--danger)';
+          } else if (perm === 'unsupported') {
+            permBadge.textContent = 'Permission: In-App + Sound';
+            permBadge.style.color = 'var(--warning)';
+          } else {
+            permBadge.textContent = 'Permission: Default';
+            permBadge.style.color = 'var(--warning)';
+          }
+        }
+
+        if (enableBtn) {
+          enableBtn.textContent = perm === 'granted' ? '✓ System Notifications Enabled' : 'Enable System Notifications';
+        }
+      }
+
+      async function syncWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          if (appState.settings.keepAwake && document.visibilityState === 'visible') {
+            if (!wakeLockSentinel) {
+              wakeLockSentinel = await navigator.wakeLock.request('screen');
+              wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+            }
+          } else if (!appState.settings.keepAwake && wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (_) {}
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && appState.settings.keepAwake) {
+          syncWakeLock();
+        }
+      });
+
+      function evaluateScheduledAlerts(now) {
+        const todayStr = getTodayStr();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = now.getSeconds();
+
+        // 1. 10-Minute Block Boundary (:00, :10, :20, :30, :40, :50 at second 0)
+        if (now.getMinutes() % 10 === 0 && ss === 0) {
+          const boundaryKey = `${todayStr}_${hh}:${mm}`;
+          if (boundaryKey !== lastProcessedBoundaryKey) {
+            lastProcessedBoundaryKey = boundaryKey;
+
+            const newIdx = now.getHours() * 6 + Math.floor(now.getMinutes() / 10);
+            const prevIdx = (newIdx + 143) % 144;
+            const prevDate = newIdx === 0 ? shiftDate(todayStr, -1) : todayStr;
+
+            const prevDay = getDayData(prevDate);
+            const curDay = getDayData(todayStr);
+
+            const prevTag = prevDay.blocks[prevIdx] ? getTag(prevDay.blocks[prevIdx]) : null;
+            const curTag = curDay.blocks[newIdx] ? getTag(curDay.blocks[newIdx]) : null;
+            const scopeAssignedOnly = appState.settings.notifMode === 'assigned';
+
+            if (appState.settings.notifEnd && (!scopeAssignedOnly || prevTag)) {
+              const endTitle = `⏹️ Block #${prevIdx + 1} Ended (${blockRangeLabel(prevIdx, prevIdx + 1)})`;
+              const endBody = prevTag
+                ? `Completed: ${prevTag.icon} ${prevTag.name}`
+                : '10-minute block ended — log what you worked on!';
+              dispatchNotification(endTitle, endBody, 'blocos-block-end');
+            }
+
+            if (appState.settings.notifStart && (!scopeAssignedOnly || curTag)) {
+              const startTitle = `▶️ Block #${newIdx + 1} Started (${blockRangeLabel(newIdx, newIdx + 1)})`;
+              const noteSuffix = curDay.notes[newIdx] ? ` — "${curDay.notes[newIdx]}"` : '';
+              const startBody = curTag
+                ? `Now: ${curTag.icon} ${curTag.name}${noteSuffix}`
+                : 'New 10-minute block started — tap to assign an activity';
+              setTimeout(() => {
+                dispatchNotification(startTitle, startBody, 'blocos-block-start');
+              }, appState.settings.notifEnd ? 1200 : 0);
+            }
+          }
+        }
+
+        // 2. Custom Scheduled Notifications (at HH:MM:00..02)
+        if (ss <= 2) {
+          const customKey = `${todayStr}_${hh}:${mm}`;
+          if (customKey !== lastProcessedCustomKey) {
+            lastProcessedCustomKey = customKey;
+            const currentHHMM = `${hh}:${mm}`;
+            let changed = false;
+
+            (appState.customNotifications || []).forEach((item) => {
+              if (!item.enabled || item.time !== currentHHMM) return;
+              if (item.lastFiredDate === todayStr) return;
+
+              item.lastFiredDate = todayStr;
+              if (item.repeat === 'once') {
+                item.enabled = false;
+              }
+              changed = true;
+
+              const formattedTime = formatTimePoint(now.getHours() * 60 + now.getMinutes());
+              const body = item.message
+                ? `${item.message} (${formattedTime})`
+                : `Scheduled reminder for ${formattedTime}`;
+              dispatchNotification(`⏰ ${item.title}`, body, `blocos-custom-${item.id}`);
+            });
+
+            if (changed) {
+              saveState();
+              if (activeTab === 'settings') renderCustomNotificationsList();
+            }
+          }
+        }
+      }
+
+      /* =========================================================================
+         4. PWA INSTALL PROMPT CONTROLLER
+         ========================================================================= */
+      let deferredInstallPrompt = null;
+
+      function isStandaloneMode() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      }
+
+      function updatePwaInstallButton() {
+        const btn = document.getElementById('header-install-btn');
+        if (!btn) return;
+        if (deferredInstallPrompt && !isStandaloneMode()) {
+          btn.classList.remove('hidden');
+        } else {
+          btn.classList.add('hidden');
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updatePwaInstallButton();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        updatePwaInstallButton();
+        showToast('BlocOS 144 installed as Full-Screen App!');
+      });
+
+      /* =========================================================================
+         5. RUNTIME STATE & DATE/TIME UTILITIES
+         ========================================================================= */
+      let appState = loadState();
+      let activeTab = 'grid';
+      let activeDate = getTodayStr();
+      let mode = 'select';
+      let activeBrushId = appState.tags[0] ? appState.tags[0].id : null;
+      let selectedSet = new Set();
+      let inspectedIdx = null;
+      let undoStack = [];
+
+      let isDragging = false;
+      let dragOp = 'select';
+      let holdTimer = null;
+      let isScrolling = false;
+      let startX = 0;
+      let startY = 0;
+      let startBlockIdx = null;
+      let activePointerId = null;
+
+      function getTodayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function shiftDate(dateStr, deltaDays) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + deltaDays);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatDisplayDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+      }
+
+      function formatDuration(mins) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h === 0) return `${m}m`;
+        return `${h}h ${String(m).padStart(2, '0')}m`;
+      }
+
+      function formatHourLabel(hour) {
+        if (appState.settings.clockFormat === '12h') {
+          if (hour === 0) return '12 AM';
+          if (hour < 12) return `${hour} AM`;
+          if (hour === 12) return '12 PM';
+          return `${hour - 12} PM`;
+        }
+        return `${String(hour).padStart(2, '0')}:00`;
+      }
+
+      function formatTimePoint(totalMinutes) {
+        const h = Math.floor(totalMinutes / 60);
+        const m = totalMinutes % 60;
+        if (appState.settings.clockFormat === '12h') {
+          const wrappedH = h % 24;
+          const suffix = wrappedH >= 12 ? 'PM' : 'AM';
+          const h12 = wrappedH % 12 === 0 ? 12 : wrappedH % 12;
+          return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
+        }
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+
+      function blockRangeLabel(startIdx, endIdxExclusive) {
+        return `${formatTimePoint(startIdx * 10)} – ${formatTimePoint(endIdxExclusive * 10)}`;
+      }
+
+      function getCurrentBlockIdx() {
+        const now = new Date();
+        return now.getHours() * 6 + Math.floor(now.getMinutes() / 10);
+      }
+
+      function getDayData(dateStr) {
+        if (!appState.days[dateStr]) {
+          appState.days[dateStr] = { blocks: {}, notes: {} };
+        }
+        return appState.days[dateStr];
+      }
+
+      function getTag(tagId) {
+        return appState.tags.find(t => t.id === tagId) || null;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.background = isError ? '#dc2626' : '#059669';
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const colors = { obsidian: '#070a12', emerald: '#040d0a', slate: '#0f172a', warm: '#fffdf9' };
+        const meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', colors[theme] || '#0b0f19');
+      }
+
+      /* =========================================================================
+         6. MULTI-STEP UNDO SNAPSHOTS
+         ========================================================================= */
+      function pushHistory() {
+        const day = getDayData(activeDate);
+        undoStack.push({ date: activeDate, data: JSON.stringify(day) });
+        if (undoStack.length > 40) undoStack.shift();
+        syncHistoryButtons();
+      }
+
+      function performUndo() {
+        if (undoStack.length === 0) return;
+        const snap = undoStack.pop();
+        appState.days[snap.date] = JSON.parse(snap.data);
+        activeDate = snap.date;
+        saveState();
+        syncHistoryButtons();
+        renderActiveView();
+        showToast('Undid last change');
+      }
+
+      function syncHistoryButtons() {
+        document.getElementById('btn-undo').disabled = undoStack.length === 0;
+      }
+
+      /* =========================================================================
+         7. TAB NAVIGATION
+         ========================================================================= */
+      function switchTab(tab) {
+        activeTab = tab;
+        ['grid', 'stats', 'lifeos', 'settings'].forEach(id => {
+          document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
+        });
+        document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        if (tab !== 'grid') {
+          document.getElementById('selection-dock').classList.add('hidden');
+        } else {
+          updateSelectionDock();
+        }
+        renderActiveView();
+      }
+
+      function renderActiveView() {
+        if (activeTab === 'grid') renderGrid();
+        else if (activeTab === 'stats') renderStats();
+        else if (activeTab === 'lifeos') renderLifeOS();
+        else if (activeTab === 'settings') renderSettings();
+      }
+
+      /* =========================================================================
+         8. TAB 1: 144-BLOCK MATRIX RENDERING & INTERACTIONS
+         ========================================================================= */
+      function setMode(newMode) {
+        mode = newMode;
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+
+        if (mode === 'paint' && (!activeBrushId || !getTag(activeBrushId))) {
+          activeBrushId = appState.tags[0] ? appState.tags[0].id : null;
+        }
+
+        if (mode !== 'select') {
+          selectedSet.clear();
+          updateSelectionDock();
+          updateSelectedVisuals();
+        }
+        renderQuickTagPalette();
+      }
+
+      function renderQuickTagPalette() {
+        const strip = document.getElementById('quick-tag-strip');
+        const hint = document.getElementById('palette-hint-label');
+        if (!strip || !hint) return;
+
+        if (mode === 'paint') {
+          hint.textContent = 'Paint Brush Active (Tap or hold-drag blocks to paint)';
+        } else if (mode === 'erase') {
+          hint.textContent = 'Eraser Active (Tap or hold-drag blocks to clear)';
+        } else {
+          hint.textContent = selectedSet.size > 0
+            ? `Assign to ${selectedSet.size} selected block${selectedSet.size > 1 ? 's' : ''}:`
+            : 'Quick Activity Palette (Select blocks below, then tap a tag)';
+        }
+
+        strip.innerHTML = appState.tags.map(tag => `
+          <button class="tag-pill ${mode === 'paint' && tag.id === activeBrushId ? 'active' : ''}" data-palette-tag="${tag.id}">
+            <span class="tag-dot" style="background: ${tag.color};"></span>
+            <span>${tag.icon}</span>
+            <span>${escapeHtml(tag.name)}</span>
+          </button>
+        `).join('');
+
+        strip.querySelectorAll('[data-palette-tag]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tid = btn.dataset.paletteTag;
+            if (mode === 'paint') {
+              activeBrushId = tid;
+              renderQuickTagPalette();
+            } else if (selectedSet.size > 0) {
+              assignTagToSelection(tid);
+            } else {
+              activeBrushId = tid;
+              setMode('paint');
+              showToast(`Paint brush: ${getTag(tid)?.name || ''}`);
+            }
+          });
+        });
+      }
+
+      function renderGrid() {
+        document.getElementById('grid-date-input').value = activeDate;
+        const day = getDayData(activeDate);
+        const isToday = activeDate === getTodayStr();
+        const nowBlockIdx = isToday ? getCurrentBlockIdx() : -1;
+        const isCompact = appState.settings.density === 'compact';
+        const showIcons = appState.settings.showIcons !== false;
+
+        let assignedCount = 0;
+        let prodCount = 0;
+        for (let i = 0; i < 144; i++) {
+          const tid = day.blocks[i];
+          const tag = tid ? getTag(tid) : null;
+          if (tag) {
+            assignedCount++;
+            if (tag.category === 'productive') prodCount++;
+          }
+        }
+
+        document.getElementById('grid-tracked-time').textContent = formatDuration(assignedCount * 10);
+        document.getElementById('grid-prod-time').textContent = formatDuration(prodCount * 10);
+        document.getElementById('grid-tracked-count').textContent = assignedCount;
+        document.getElementById('grid-progress-fill').style.width = `${Math.round((assignedCount / 144) * 100)}%`;
+
+        renderQuickTagPalette();
+
+        const matrix = document.getElementById('blocks-matrix');
+        let html = '';
+
+        for (let h = 0; h < 24; h++) {
+          html += `<div class="hour-row" data-hour-row="${h}">`;
+          html += `<button class="hour-label-btn mono" data-hour="${h}" title="Select/deselect all 60 minutes of ${formatHourLabel(h)}">${formatHourLabel(h)}</button>`;
+
+          for (let s = 0; s < 6; s++) {
+            const idx = h * 6 + s;
+            const tagId = day.blocks[idx];
+            const tag = tagId ? getTag(tagId) : null;
+            const hasNote = Boolean(day.notes[idx]);
+            const isSel = selectedSet.has(idx);
+            const isNow = idx === nowBlockIdx;
+
+            const bgStyle = tag ? `background-color: ${tag.color}; border-color: ${tag.color}; color: #ffffff;` : '';
+            const classes = [
+              'time-block',
+              isCompact ? 'compact' : '',
+              isSel ? 'selected' : '',
+              isNow ? 'current-now' : ''
+            ].filter(Boolean).join(' ');
+
+            html += `<div class="${classes}" data-idx="${idx}" style="${bgStyle}" title="${blockRangeLabel(idx, idx + 1)}${tag ? ' • ' + escapeHtml(tag.name) : ''}">`;
+            if (tag) {
+              if (showIcons) {
+                html += `<span class="block-icon">${tag.icon}</span>`;
+              } else {
+                html += `<span class="block-min-label mono">:${String(s * 10).padStart(2, '0')}</span>`;
+              }
+            } else {
+              html += `<span class="block-min-label mono">:${String(s * 10).padStart(2, '0')}</span>`;
+            }
+            if (hasNote) {
+              html += `<span class="note-indicator"></span>`;
+            }
+            html += `</div>`;
+          }
+          html += `</div>`;
+        }
+
+        matrix.innerHTML = html;
+        updateSelectionDock();
+        updateInspectorBar();
+      }
+
+      function updateSelectedVisuals() {
+        document.querySelectorAll('#blocks-matrix .time-block').forEach(el => {
+          const idx = Number(el.dataset.idx);
+          el.classList.toggle('selected', selectedSet.has(idx));
+        });
+        renderQuickTagPalette();
+      }
+
+      function updateSelectionDock() {
+        const dock = document.getElementById('selection-dock');
+        if (activeTab !== 'grid' || selectedSet.size === 0) {
+          dock.classList.add('hidden');
+          return;
+        }
+
+        dock.classList.remove('hidden');
+        const count = selectedSet.size;
+        document.getElementById('dock-count-badge').textContent = `${count} block${count > 1 ? 's' : ''}`;
+        document.getElementById('dock-duration-text').textContent = `(${formatDuration(count * 10)})`;
+
+        const pillsEl = document.getElementById('dock-tag-pills');
+        pillsEl.innerHTML = appState.tags.map(tag => `
+          <button class="tag-pill" data-assign-tag="${tag.id}">
+            <span class="tag-dot" style="background: ${tag.color};"></span>
+            <span>${tag.icon}</span>
+            <span>${escapeHtml(tag.name)}</span>
+          </button>
+        `).join('');
+
+        pillsEl.querySelectorAll('[data-assign-tag]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            assignTagToSelection(btn.dataset.assignTag);
+          });
+        });
+      }
+
+      function updateInspectorBar() {
+        const bar = document.getElementById('inspector-bar');
+        if (inspectedIdx === null || selectedSet.size > 0) {
+          bar.classList.add('hidden');
+          return;
+        }
+        const day = getDayData(activeDate);
+        const tag = day.blocks[inspectedIdx] ? getTag(day.blocks[inspectedIdx]) : null;
+        const note = day.notes[inspectedIdx] || '';
+
+        if (!tag && !note) {
+          bar.classList.add('hidden');
+          inspectedIdx = null;
+          return;
+        }
+
+        bar.classList.remove('hidden');
+        document.getElementById('inspector-time').textContent = blockRangeLabel(inspectedIdx, inspectedIdx + 1);
+        document.getElementById('inspector-tag-name').textContent = tag ? `${tag.icon} ${tag.name}` : 'Unassigned';
+        document.getElementById('inspector-note-text').textContent = note ? `📝 "${note}"` : '';
+      }
+
+      function assignTagToSelection(tagId) {
+        if (selectedSet.size === 0) return;
+        pushHistory();
+        const day = getDayData(activeDate);
+        selectedSet.forEach(idx => { day.blocks[idx] = tagId; });
+        selectedSet.clear();
+        saveState();
+        renderGrid();
+        showToast('Activity assigned');
+      }
+
+      function clearSelectionBlocks() {
+        if (selectedSet.size === 0) return;
+        pushHistory();
+        const day = getDayData(activeDate);
+        selectedSet.forEach(idx => {
+          delete day.blocks[idx];
+          delete day.notes[idx];
+        });
+        selectedSet.clear();
+        saveState();
+        renderGrid();
+        showToast('Selected blocks cleared');
+      }
+
+      function applyDirectBlockOp(idx, op) {
+        const day = getDayData(activeDate);
+        if (op === 'paint' && activeBrushId) {
+          if (day.blocks[idx] === activeBrushId) return;
+          day.blocks[idx] = activeBrushId;
+        } else if (op === 'erase') {
+          if (!day.blocks[idx] && !day.notes[idx]) return;
+          delete day.blocks[idx];
+          delete day.notes[idx];
+        }
+        saveState();
+        renderGrid();
+      }
+
+      /* =========================================================================
+         9. REFINED TOUCH & SCROLL HANDLING (pan-y + 8px THRESHOLD + 220ms HOLD)
+         ========================================================================= */
+      function initGridInteractions() {
+        const matrix = document.getElementById('blocks-matrix');
+
+        const cancelHoldTimer = () => {
+          if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+        };
+
+        const cleanupPointer = () => {
+          cancelHoldTimer();
+          isDragging = false;
+          isScrolling = false;
+          startBlockIdx = null;
+          activePointerId = null;
+          matrix.classList.remove('drag-locked');
+        };
+
+        const handleSingleTap = (idx) => {
+          const day = getDayData(activeDate);
+          if (mode === 'select') {
+            if (selectedSet.has(idx)) {
+              selectedSet.delete(idx);
+            } else {
+              selectedSet.add(idx);
+              if (day.blocks[idx] || day.notes[idx]) {
+                inspectedIdx = idx;
+              }
+            }
+            updateSelectedVisuals();
+            updateSelectionDock();
+            updateInspectorBar();
+          } else if (mode === 'paint') {
+            pushHistory();
+            applyDirectBlockOp(idx, 'paint');
+          } else if (mode === 'erase') {
+            pushHistory();
+            applyDirectBlockOp(idx, 'erase');
+          }
+        };
+
+        matrix.addEventListener('pointerdown', (e) => {
+          const hourBtn = e.target.closest('.hour-label-btn');
+          if (hourBtn) {
+            const h = Number(hourBtn.dataset.hour);
+            if (mode !== 'select') setMode('select');
+            const indices = [0, 1, 2, 3, 4, 5].map(s => h * 6 + s);
+            const allSelected = indices.every(i => selectedSet.has(i));
+            if (allSelected) indices.forEach(i => selectedSet.delete(i));
+            else indices.forEach(i => selectedSet.add(i));
+            updateSelectedVisuals();
+            updateSelectionDock();
+            updateInspectorBar();
+            return;
+          }
+
+          const blockEl = e.target.closest('.time-block');
+          if (!blockEl) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+          const idx = Number(blockEl.dataset.idx);
+          cancelHoldTimer();
+
+          if (e.pointerType === 'mouse') {
+            isDragging = true;
+            isScrolling = false;
+            activePointerId = e.pointerId;
+            matrix.classList.add('drag-locked');
+
+            if (mode === 'select') {
+              dragOp = selectedSet.has(idx) ? 'deselect' : 'select';
+              if (dragOp === 'select') selectedSet.add(idx);
+              else selectedSet.delete(idx);
+              updateSelectedVisuals();
+              updateSelectionDock();
+              updateInspectorBar();
+            } else if (mode === 'paint') {
+              pushHistory();
+              dragOp = 'paint';
+              applyDirectBlockOp(idx, 'paint');
+            } else if (mode === 'erase') {
+              pushHistory();
+              dragOp = 'erase';
+              applyDirectBlockOp(idx, 'erase');
+            }
+            return;
+          }
+
+          activePointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          startBlockIdx = idx;
+          isDragging = false;
+          isScrolling = false;
+
+          holdTimer = setTimeout(() => {
+            if (isScrolling || startBlockIdx === null) return;
+            isDragging = true;
+            matrix.classList.add('drag-locked');
+            if (navigator.vibrate) {
+              try { navigator.vibrate(14); } catch (_) {}
+            }
+
+            if (mode === 'select') {
+              dragOp = selectedSet.has(startBlockIdx) ? 'deselect' : 'select';
+              if (dragOp === 'select') selectedSet.add(startBlockIdx);
+              else selectedSet.delete(startBlockIdx);
+              updateSelectedVisuals();
+              updateSelectionDock();
+              updateInspectorBar();
+            } else if (mode === 'paint') {
+              pushHistory();
+              dragOp = 'paint';
+              applyDirectBlockOp(startBlockIdx, 'paint');
+            } else if (mode === 'erase') {
+              pushHistory();
+              dragOp = 'erase';
+              applyDirectBlockOp(startBlockIdx, 'erase');
+            }
+          }, 220);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (activePointerId === null || e.pointerId !== activePointerId) return;
+
+          if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !isDragging) {
+            const moved = Math.hypot(e.clientX - startX, e.clientY - startY);
+            if (moved > 8) {
+              cancelHoldTimer();
+              isScrolling = true;
+            }
+            return;
+          }
+
+          if (!isDragging) return;
+          if (e.cancelable) e.preventDefault();
+
+          const target = document.elementFromPoint(e.clientX, e.clientY);
+          const blockEl = target ? target.closest('.time-block') : null;
+          if (!blockEl) return;
+          const idx = Number(blockEl.dataset.idx);
+
+          if (mode === 'select') {
+            if (dragOp === 'select' && !selectedSet.has(idx)) {
+              selectedSet.add(idx);
+              updateSelectedVisuals();
+              updateSelectionDock();
+            } else if (dragOp === 'deselect' && selectedSet.has(idx)) {
+              selectedSet.delete(idx);
+              updateSelectedVisuals();
+              updateSelectionDock();
+            }
+          } else if (mode === 'paint') {
+            applyDirectBlockOp(idx, 'paint');
+          } else if (mode === 'erase') {
+            applyDirectBlockOp(idx, 'erase');
+          }
+        }, { passive: false });
+
+        window.addEventListener('pointerup', (e) => {
+          if (activePointerId === null || e.pointerId !== activePointerId) return;
+
+          if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+            const moved = Math.hypot(e.clientX - startX, e.clientY - startY);
+            if (!isScrolling && !isDragging && startBlockIdx !== null && moved <= 8) {
+              handleSingleTap(startBlockIdx);
+            }
+          }
+          cleanupPointer();
+        });
+
+        window.addEventListener('pointercancel', (e) => {
+          if (activePointerId !== null && e.pointerId === activePointerId) {
+            cleanupPointer();
+          }
+        });
+      }
+
+      /* =========================================================================
+         10. MODALS: RANGE QUICK-FILL, BLOCK NOTES, TEMPLATES & TAG EDITOR
+         ========================================================================= */
+      function openModal(title, bodyHtml) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        document.getElementById('modal-backdrop').classList.remove('hidden');
+      }
+
+      function closeModal() {
+        document.getElementById('modal-backdrop').classList.add('hidden');
+      }
+
+      function openNoteModal(targetIndices) {
+        if (!targetIndices || targetIndices.length === 0) {
+          showToast('Select at least 1 block first to attach a note', true);
+          return;
+        }
+        const sorted = [...targetIndices].sort((a, b) => a - b);
+        const day = getDayData(activeDate);
+        const existing = sorted.map(i => day.notes[i]).find(Boolean) || '';
+
+        openModal(`Block Note (${sorted.length} block${sorted.length > 1 ? 's' : ''})`, `
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">Note / Task Description</label>
+            <input type="text" id="modal-note-text" class="input-field" style="width:100%;" value="${escapeHtml(existing)}" placeholder="e.g., Chapter 3 Problem Set" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+            <button id="modal-note-del" class="btn btn-danger-soft">Remove Note</button>
+            <button id="modal-note-save" class="btn btn-accent">Save Note</button>
+          </div>
+        `);
+
+        const input = document.getElementById('modal-note-text');
+        input.focus();
+
+        document.getElementById('modal-note-save').addEventListener('click', () => {
+          pushHistory();
+          const val = input.value.trim();
+          sorted.forEach(i => {
+            if (val) day.notes[i] = val;
+            else delete day.notes[i];
+          });
+          saveState();
+          closeModal();
+          renderGrid();
+          showToast('Note saved');
+        });
+
+        document.getElementById('modal-note-del').addEventListener('click', () => {
+          pushHistory();
+          sorted.forEach(i => delete day.notes[i]);
+          saveState();
+          closeModal();
+          renderGrid();
+          showToast('Note removed');
+        });
+      }
+
+      function openRangeFillModal() {
+        let timeOptions = '';
+        for (let i = 0; i <= 144; i++) {
+          const label = i === 144 ? '24:00 (End)' : formatTimePoint(i * 10);
+          timeOptions += `<option value="${i}">${label}</option>`;
+        }
+
+        const tagOptions = appState.tags.map(t =>
+          `<option value="${t.id}">${t.icon} ${escapeHtml(t.name)}</option>`
+        ).join('');
+
+        openModal('Time Range Quick-Fill', `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label style="display:block; font-size:11px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">From HH:MM</label>
+              <select id="rf-start" class="input-field mono" style="width:100%;">${timeOptions}</select>
+            </div>
+            <div>
+              <label style="display:block; font-size:11px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">To HH:MM</label>
+              <select id="rf-end" class="input-field mono" style="width:100%;">${timeOptions}</select>
+            </div>
+          </div>
+          <div>
+            <label style="display:block; font-size:11px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Activity Tag</label>
+            <select id="rf-tag" class="input-field" style="width:100%;">${tagOptions}</select>
+          </div>
+          <div>
+            <label style="display:block; font-size:11px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Optional Note</label>
+            <input type="text" id="rf-note" class="input-field" style="width:100%;" placeholder="Optional note for this range" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+            <button id="rf-select-only" class="btn">Select Range</button>
+            <button id="rf-apply" class="btn btn-accent">Assign Range</button>
+          </div>
+        `);
+
+        document.getElementById('rf-start').value = '54';
+        document.getElementById('rf-end').value = '66';
+
+        document.getElementById('rf-select-only').addEventListener('click', () => {
+          const s = Number(document.getElementById('rf-start').value);
+          const e = Number(document.getElementById('rf-end').value);
+          if (e <= s) {
+            showToast('End time must be after start time', true);
+            return;
+          }
+          setMode('select');
+          selectedSet.clear();
+          for (let i = s; i < e; i++) selectedSet.add(i);
+          closeModal();
+          updateSelectedVisuals();
+          updateSelectionDock();
+          showToast(`Selected ${e - s} blocks`);
+        });
+
+        document.getElementById('rf-apply').addEventListener('click', () => {
+          const s = Number(document.getElementById('rf-start').value);
+          const e = Number(document.getElementById('rf-end').value);
+          const tagId = document.getElementById('rf-tag').value;
+          const note = document.getElementById('rf-note').value.trim();
+
+          if (e <= s) {
+            showToast('End time must be after start time', true);
+            return;
+          }
+
+          pushHistory();
+          const day = getDayData(activeDate);
+          for (let i = s; i < e; i++) {
+            day.blocks[i] = tagId;
+            if (note) day.notes[i] = note;
+          }
+          saveState();
+          closeModal();
+          renderGrid();
+          showToast(`Assigned ${e - s} blocks (${formatDuration((e - s) * 10)})`);
+        });
+      }
+
+      function openTemplatesModal() {
+        const renderTplItems = () => {
+          if (!appState.templates.length) {
+            return `<p style="font-size:12px; color:var(--text-muted); text-align:center; padding:12px 0;">No saved templates yet. Save your active day above!</p>`;
+          }
+          return appState.templates.map(tpl => {
+            const cnt = Object.keys(tpl.blocks || {}).length;
+            return `
+              <div class="card-sub" style="padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="min-width:0;">
+                  <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(tpl.name)}</div>
+                  <div style="font-size:11px; color:var(--text-muted);">${cnt} blocks • ${formatDuration(cnt * 10)}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                  <button class="btn btn-accent" data-apply-tpl="${tpl.id}">Apply</button>
+                  <button class="btn btn-icon btn-danger-soft" data-modal-del-tpl="${tpl.id}" title="Delete Template">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        };
+
+        openModal('Routine Templates', `
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="modal-tpl-name" class="input-field" style="flex:1;" placeholder="Save active day as..." />
+            <button id="modal-tpl-save" class="btn btn-soft">Save Day</button>
+          </div>
+          <div id="modal-tpl-list" class="stack-sm" style="margin-top:6px;">${renderTplItems()}</div>
+        `);
+
+        const wireTemplateListEvents = () => {
+          document.querySelectorAll('[data-apply-tpl]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const tpl = appState.templates.find(t => t.id === btn.dataset.applyTpl);
+              if (!tpl) return;
+              pushHistory();
+              const day = getDayData(activeDate);
+              Object.entries(tpl.blocks || {}).forEach(([idx, tid]) => {
+                if (getTag(tid)) day.blocks[idx] = tid;
+              });
+              saveState();
+              closeModal();
+              renderGrid();
+              showToast(`Applied "${tpl.name}"`);
+            });
+          });
+
+          document.querySelectorAll('[data-modal-del-tpl]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              appState.templates = appState.templates.filter(t => t.id !== btn.dataset.modalDelTpl);
+              saveState();
+              document.getElementById('modal-tpl-list').innerHTML = renderTplItems();
+              wireTemplateListEvents();
+              showToast('Template deleted');
+            });
+          });
+        };
+
+        wireTemplateListEvents();
+
+        document.getElementById('modal-tpl-save').addEventListener('click', () => {
+          const nameInput = document.getElementById('modal-tpl-name');
+          const name = nameInput.value.trim();
+          const day = getDayData(activeDate);
+          if (!name) {
+            showToast('Enter a template name first', true);
+            return;
+          }
+          if (Object.keys(day.blocks).length === 0) {
+            showToast('Active day has no assigned blocks', true);
+            return;
+          }
+          appState.templates.push({
+            id: 'tpl_' + Date.now(),
+            name,
+            blocks: { ...day.blocks }
+          });
+          nameInput.value = '';
+          saveState();
+          document.getElementById('modal-tpl-list').innerHTML = renderTplItems();
+          wireTemplateListEvents();
+          showToast('Routine template saved');
+        });
+      }
+
+      function openTagEditorModal(editId = null) {
+        const existing = editId ? getTag(editId) : null;
+        let pickedIcon = existing ? existing.icon : '🎯';
+        let pickedColor = existing ? existing.color : '#10b981';
+        let pickedCat = existing ? existing.category : 'productive';
+
+        const iconsHtml = ICON_LIBRARY.map(ic =>
+          `<button type="button" class="icon-choice ${ic === pickedIcon ? 'selected' : ''}" data-ic="${ic}">${ic}</button>`
+        ).join('');
+
+        const swatchesHtml = COLOR_PALETTE.map(c =>
+          `<button type="button" class="swatch-btn ${c === pickedColor ? 'selected' : ''}" data-col="${c}" style="background:${c};"></button>`
+        ).join('');
+
+        openModal(existing ? 'Edit Activity Tag' : 'Add New Activity Tag', `
+          <div>
+            <label style="display:block; font-size:11px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Activity Name</label>
+            <input type="text" id="te-name" class="input-field" style="width:100%;" value="${existing ? escapeHtml(existing.name) : ''}" placeholder="e.g., Physics Revision" />
+          </div>
+
+          <div>
+            <label style="display:block; font-size:11px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Category</label>
+            <select id="te-cat" class="input-field" style="width:100%;">
+              <option value="productive" ${pickedCat === 'productive' ? 'selected' : ''}>Productive</option>
+              <option value="neutral" ${pickedCat === 'neutral' ? 'selected' : ''}>Neutral</option>
+              <option value="rest" ${pickedCat === 'rest' ? 'selected' : ''}>Rest</option>
+            </select>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <label style="font-size:11px; font-weight:700; color:var(--text-secondary);">Emoji / Icon Picker or Custom Input</label>
+              <input type="text" id="te-custom-icon" class="input-field" style="width:52px; text-align:center; padding:3px;" value="${pickedIcon}" maxlength="4" />
+            </div>
+            <div class="icon-grid">${iconsHtml}</div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label style="font-size:11px; font-weight:700; color:var(--text-secondary);">Color Swatch</label>
+              <input type="color" id="te-color-input" value="${pickedColor}" style="width:36px; height:24px; border:none; background:none; cursor:pointer;" />
+            </div>
+            <div class="swatch-row">${swatchesHtml}</div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+            <button id="te-save" class="btn btn-accent">Save Tag</button>
+          </div>
+        `);
+
+        const customIconEl = document.getElementById('te-custom-icon');
+        const colorInputEl = document.getElementById('te-color-input');
+
+        document.querySelectorAll('.icon-choice').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pickedIcon = btn.dataset.ic;
+            customIconEl.value = pickedIcon;
+            document.querySelectorAll('.icon-choice').forEach(b => b.classList.toggle('selected', b.dataset.ic === pickedIcon));
+          });
+        });
+
+        document.querySelectorAll('.swatch-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pickedColor = btn.dataset.col;
+            colorInputEl.value = pickedColor;
+            document.querySelectorAll('.swatch-btn').forEach(b => b.classList.toggle('selected', b.dataset.col === pickedColor));
+          });
+        });
+
+        colorInputEl.addEventListener('input', () => { pickedColor = colorInputEl.value; });
+
+        document.getElementById('te-save').addEventListener('click', () => {
+          const name = document.getElementById('te-name').value.trim();
+          const icon = customIconEl.value.trim() || '📌';
+          const color = colorInputEl.value || '#10b981';
+          const category = document.getElementById('te-cat').value;
+
+          if (!name) {
+            showToast('Please enter an activity name', true);
+            return;
+          }
+
+          if (existing) {
+            existing.name = name;
+            existing.icon = icon;
+            existing.color = color;
+            existing.category = category;
+          } else {
+            appState.tags.push({ id: 'tag_' + Date.now(), name, icon, color, category });
+          }
+
+          saveState();
+          closeModal();
+          renderSettings();
+          showToast(existing ? 'Tag updated' : 'Tag created');
+        });
+      }
+
+      /* =========================================================================
+         11. TAB 2: STATS (DAILY ANALYTICS & HiDPI DONUT CHART)
+         ========================================================================= */
+      function renderStats() {
+        document.getElementById('stats-date-subtitle').textContent = formatDisplayDate(activeDate);
+        const day = getDayData(activeDate);
+
+        const tagCounts = {};
+        let totalBlocks = 0;
+        let prodBlocks = 0;
+
+        for (let i = 0; i < 144; i++) {
+          const tid = day.blocks[i];
+          if (!tid) continue;
+          const tag = getTag(tid);
+          if (!tag) continue;
+          tagCounts[tid] = (tagCounts[tid] || 0) + 1;
+          totalBlocks++;
+          if (tag.category === 'productive') prodBlocks++;
+        }
+
+        const openBlocks = 144 - totalBlocks;
+        document.getElementById('kpi-total-time').textContent = formatDuration(totalBlocks * 10);
+        document.getElementById('kpi-total-pct').textContent = `${totalBlocks} / 144 blocks (${Math.round((totalBlocks / 144) * 100)}%)`;
+
+        document.getElementById('kpi-prod-time').textContent = formatDuration(prodBlocks * 10);
+        document.getElementById('kpi-prod-pct').textContent = totalBlocks > 0
+          ? `${Math.round((prodBlocks / totalBlocks) * 100)}% focus`
+          : '0% focus';
+
+        document.getElementById('kpi-open-time').textContent = formatDuration(openBlocks * 10);
+        document.getElementById('kpi-open-blocks').textContent = `${openBlocks} blocks unlogged`;
+
+        document.getElementById('donut-center-hm').textContent = formatDuration(totalBlocks * 10);
+        document.getElementById('donut-center-blocks').textContent = `${totalBlocks} / 144`;
+
+        const sortedEntries = Object.entries(tagCounts)
+          .map(([tid, count]) => ({ tag: getTag(tid), count }))
+          .filter(item => item.tag)
+          .sort((a, b) => b.count - a.count);
+
+        drawHiDpiDonut(sortedEntries, totalBlocks);
+
+        const legendEl = document.getElementById('donut-legend');
+        legendEl.innerHTML = sortedEntries.map(({ tag, count }) => `
+          <span style="display:inline-flex; align-items:center; gap:5px; font-size:11px; padding:3px 8px; border-radius:999px; background:var(--bg-surface-2);">
+            <span class="tag-dot" style="background:${tag.color};"></span>
+            <span>${escapeHtml(tag.name)}</span>
+            <strong class="mono">${Math.round((count / totalBlocks) * 100)}%</strong>
+          </span>
+        `).join('');
+
+        const listEl = document.getElementById('stats-breakdown-list');
+        if (sortedEntries.length === 0) {
+          listEl.innerHTML = `<p style="font-size:12px; color:var(--text-muted); text-align:center; padding:24px 0;">No blocks tracked on this date yet.</p>`;
+        } else {
+          listEl.innerHTML = sortedEntries.map(({ tag, count }) => {
+            const pct = Math.round((count / totalBlocks) * 100);
+            return `
+              <div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; margin-bottom:4px;">
+                  <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                    <span>${tag.icon}</span>
+                    <strong style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(tag.name)}</strong>
+                    <span class="cat-badge">${tag.category}</span>
+                  </div>
+                  <div class="mono" style="white-space:nowrap;">
+                    <strong>${formatDuration(count * 10)}</strong>
+                    <span style="color:var(--text-muted);">(${count}b • ${pct}%)</span>
+                  </div>
+                </div>
+                <div class="progress-track" style="width:100%; height:8px;">
+                  <div class="progress-fill" style="width:${pct}%; background:${tag.color};"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const segments = [];
+        let activeSeg = null;
+        for (let i = 0; i < 144; i++) {
+          const tid = day.blocks[i];
+          const tag = tid ? getTag(tid) : null;
+          const note = day.notes[i] || '';
+          if (!tag) {
+            if (activeSeg) { segments.push(activeSeg); activeSeg = null; }
+            continue;
+          }
+          if (activeSeg && activeSeg.tag.id === tag.id && activeSeg.endIdx === i) {
+            activeSeg.endIdx = i + 1;
+            if (note && !activeSeg.notes.includes(note)) activeSeg.notes.push(note);
+          } else {
+            if (activeSeg) segments.push(activeSeg);
+            activeSeg = { tag, startIdx: i, endIdx: i + 1, notes: note ? [note] : [] };
+          }
+        }
+        if (activeSeg) segments.push(activeSeg);
+
+        const timelineEl = document.getElementById('stats-timeline-list');
+        if (segments.length === 0) {
+          timelineEl.innerHTML = `<p style="font-size:12px; color:var(--text-muted); text-align:center; padding:16px 0;">Assign blocks on the Grid to generate your chronological timeline.</p>`;
+        } else {
+          timelineEl.innerHTML = segments.map(seg => {
+            const count = seg.endIdx - seg.startIdx;
+            return `
+              <div class="card-sub" style="padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                  <div style="width:34px; height:34px; border-radius:10px; background:${seg.tag.color}; color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">${seg.tag.icon}</div>
+                  <div style="min-width:0;">
+                    <div style="font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(seg.tag.name)}</div>
+                    <div class="mono" style="font-size:11px; color:var(--text-secondary);">${blockRangeLabel(seg.startIdx, seg.endIdx)} (${formatDuration(count * 10)})</div>
+                    ${seg.notes.length ? `<div style="font-size:11px; color:var(--warning); font-style:italic; margin-top:2px;">📝 ${escapeHtml(seg.notes.join(' • '))}</div>` : ''}
+                  </div>
+                </div>
+                <span class="mono" style="font-size:11px; color:var(--text-muted); flex-shrink:0;">${count} block${count > 1 ? 's' : ''}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function drawHiDpiDonut(entries, totalBlocks) {
+        const canvas = document.getElementById('stats-donut-canvas');
+        if (!canvas) return;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const cssSize = 210;
+        canvas.width = cssSize * dpr;
+        canvas.height = cssSize * dpr;
+
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, cssSize, cssSize);
+
+        const cx = cssSize / 2;
+        const cy = cssSize / 2;
+        const radius = 82;
+        const strokeW = 22;
+
+        if (totalBlocks <= 0 || entries.length === 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.20)';
+          ctx.lineWidth = strokeW;
+          ctx.stroke();
+          return;
+        }
+
+        let angle = -Math.PI / 2;
+        entries.forEach(({ tag, count }) => {
+          const sweep = (count / totalBlocks) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, angle, angle + sweep);
+          ctx.strokeStyle = tag.color;
+          ctx.lineWidth = strokeW;
+          ctx.lineCap = 'butt';
+          ctx.stroke();
+          angle += sweep;
+        });
+      }
+
+      /* =========================================================================
+         12. TAB 3: LIFEOS (EXACT AGE ELAPSED & LIVE COUNTDOWNS)
+         ========================================================================= */
+      function renderLifeOS() {
+        const dobInput = document.getElementById('lifeos-dob-input');
+        if (appState.settings.dob) dobInput.value = appState.settings.dob;
+        updateLifeOSTickers();
+      }
+
+      function updateLifeOSTickers() {
+        const now = new Date();
+        const dobStr = appState.settings.dob;
+        const lifespan = 80;
+
+        if (dobStr) {
+          const [by, bm, bd] = dobStr.split('-').map(Number);
+          const birth = new Date(by, bm - 1, bd, 0, 0, 0);
+
+          if (birth <= now) {
+            let years = now.getFullYear() - birth.getFullYear();
+            let months = now.getMonth() - birth.getMonth();
+            let days = now.getDate() - birth.getDate();
+
+            if (days < 0) {
+              months -= 1;
+              const daysInPrevMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+              days += daysInPrevMonth;
+            }
+            if (months < 0) {
+              years -= 1;
+              months += 12;
+            }
+
+            const diffMs = now.getTime() - birth.getTime();
+            const totalHours = Math.floor(diffMs / 3600000);
+            const totalDays = Math.floor(diffMs / 86400000);
+            const totalWeeks = Math.floor(totalDays / 7);
+            const totalMonths = years * 12 + months;
+
+            document.getElementById('life-years').textContent = years;
+            document.getElementById('life-months').textContent = months;
+            document.getElementById('life-days').textContent = days;
+
+            document.getElementById('life-live-hms').textContent =
+              `${years}y ${months}m ${days}d · ${String(now.getHours()).padStart(2, '0')}h ${String(now.getMinutes()).padStart(2, '0')}m ${String(now.getSeconds()).padStart(2, '0')}s`;
+
+            document.getElementById('tot-months').textContent = totalMonths.toLocaleString();
+            document.getElementById('tot-weeks').textContent = totalWeeks.toLocaleString();
+            document.getElementById('tot-days').textContent = totalDays.toLocaleString();
+            document.getElementById('tot-hours').textContent = totalHours.toLocaleString();
+
+            const horizonPct = Math.min(100, ((years + months / 12) / lifespan) * 100);
+            document.getElementById('life-horizon-pct').textContent = `${horizonPct.toFixed(1)}%`;
+
+            const matrixEl = document.getElementById('life-years-matrix');
+            const key = `${lifespan}_${years}`;
+            if (matrixEl.dataset.key !== key) {
+              matrixEl.dataset.key = key;
+              let cells = '';
+              for (let y = 0; y < lifespan; y++) {
+                const cls = y < years ? 'year-cell lived' : (y === years ? 'year-cell current' : 'year-cell');
+                cells += `<div class="${cls}" title="Year ${y + 1}"></div>`;
+              }
+              matrixEl.innerHTML = cells;
+            }
+          }
+        } else {
+          document.getElementById('life-years').textContent = '—';
+          document.getElementById('life-months').textContent = '—';
+          document.getElementById('life-days').textContent = '—';
+          document.getElementById('life-live-hms').textContent = 'Enter your Date of Birth above to calculate your exact life metrics';
+          document.getElementById('tot-months').textContent = '—';
+          document.getElementById('tot-weeks').textContent = '—';
+          document.getElementById('tot-days').textContent = '—';
+          document.getElementById('tot-hours').textContent = '—';
+          document.getElementById('life-years-matrix').innerHTML = '';
+        }
+
+        const y = now.getFullYear();
+        const m = now.getMonth();
+        const d = now.getDate();
+
+        document.getElementById('system-clock-badge').textContent =
+          `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+        // A) Remaining in Year
+        const startYear = new Date(y, 0, 1, 0, 0, 0);
+        const endYear = new Date(y + 1, 0, 1, 0, 0, 0);
+        const msLeftYear = Math.max(0, endYear - now);
+        const remMonthsYr = 11 - m;
+        const daysInCurMonth = new Date(y, m + 1, 0).getDate();
+        const remDaysInCurMonth = daysInCurMonth - d;
+        const hLeftDay = Math.floor((msLeftYear % 86400000) / 3600000);
+        const mLeftDay = Math.floor((msLeftYear % 3600000) / 60000);
+        const sLeftDay = Math.floor((msLeftYear % 60000) / 1000);
+        const yrPctDone = ((now - startYear) / (endYear - startYear)) * 100;
+
+        document.getElementById('rem-yr-label').textContent = y;
+        document.getElementById('rem-yr-pct').textContent = `${(100 - yrPctDone).toFixed(1)}% left`;
+        document.getElementById('rem-yr-main').textContent = `${remMonthsYr}m ${remDaysInCurMonth}d`;
+        document.getElementById('rem-yr-sub').textContent =
+          `${String(hLeftDay).padStart(2, '0')}h ${String(mLeftDay).padStart(2, '0')}m ${String(sLeftDay).padStart(2, '0')}s`;
+        document.getElementById('rem-yr-bar').style.width = `${yrPctDone}%`;
+
+        // B) Remaining in Month
+        const startMonth = new Date(y, m, 1, 0, 0, 0);
+        const endMonth = new Date(y, m + 1, 1, 0, 0, 0);
+        const msLeftMonth = Math.max(0, endMonth - now);
+        const dLeftMo = Math.floor(msLeftMonth / 86400000);
+        const hLeftMo = Math.floor((msLeftMonth % 86400000) / 3600000);
+        const mLeftMo = Math.floor((msLeftMonth % 3600000) / 60000);
+        const sLeftMo = Math.floor((msLeftMonth % 60000) / 1000);
+        const moPctDone = ((now - startMonth) / (endMonth - startMonth)) * 100;
+
+        document.getElementById('rem-mo-label').textContent = now.toLocaleDateString(undefined, { month: 'long' });
+        document.getElementById('rem-mo-pct').textContent = `${(100 - moPctDone).toFixed(1)}% left`;
+        document.getElementById('rem-mo-main').textContent = `${dLeftMo}d ${String(hLeftMo).padStart(2, '0')}h`;
+        document.getElementById('rem-mo-sub').textContent =
+          `${String(mLeftMo).padStart(2, '0')}m ${String(sLeftMo).padStart(2, '0')}s remaining`;
+        document.getElementById('rem-mo-bar').style.width = `${moPctDone}%`;
+
+        // C) Remaining Today + 10-Minute Blocks Left Today
+        const startDay = new Date(y, m, d, 0, 0, 0);
+        const endDay = new Date(y, m, d + 1, 0, 0, 0);
+        const msLeftDay = Math.max(0, endDay - now);
+        const blocksLeft = Math.ceil(msLeftDay / 600000);
+        const dayPctDone = ((now - startDay) / 86400000) * 100;
+
+        document.getElementById('rem-day-blocks').textContent = `${blocksLeft} / 144 blocks left`;
+        document.getElementById('rem-day-main').textContent =
+          `${String(hLeftDay).padStart(2, '0')}h ${String(mLeftDay).padStart(2, '0')}m ${String(sLeftDay).padStart(2, '0')}s`;
+        document.getElementById('rem-day-bar').style.width = `${dayPctDone}%`;
+      }
+
+      /* =========================================================================
+         13. TAB 4: SETTINGS & NOTIFICATIONS MANAGER
+         ========================================================================= */
+      function renderCustomNotificationsList() {
+        const listEl = document.getElementById('custom-notifs-list');
+        if (!listEl) return;
+        const items = appState.customNotifications || [];
+
+        if (items.length === 0) {
+          listEl.innerHTML = `<p style="font-size:12px; color:var(--text-muted); text-align:center; padding:8px 0;">No custom scheduled notifications yet.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = items.map(item => `
+          <div class="card-sub" style="padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div>
+              <div class="mono" style="font-size:11px; color:var(--text-secondary);">⏰ ${escapeHtml(item.time)} • ${item.repeat === 'once' ? 'Once Today' : 'Daily'}${item.message ? ' — ' + escapeHtml(item.message) : ''}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+              <input type="checkbox" data-toggle-cnotif="${item.id}" ${item.enabled ? 'checked' : ''} style="width:16px; height:16px; cursor:pointer;" title="Toggle On/Off" />
+              <button class="btn btn-icon btn-danger-soft" data-del-cnotif="${item.id}" title="Delete">✕</button>
+            </div>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('[data-toggle-cnotif]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const target = appState.customNotifications.find(x => x.id === chk.dataset.toggleCnotif);
+            if (!target) return;
+            target.enabled = chk.checked;
+            if (chk.checked) target.lastFiredDate = '';
+            saveState();
+            updateNotificationUI();
+          });
+        });
+
+        listEl.querySelectorAll('[data-del-cnotif]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.customNotifications = appState.customNotifications.filter(x => x.id !== btn.dataset.delCnotif);
+            saveState();
+            renderCustomNotificationsList();
+            updateNotificationUI();
+            showToast('Custom notification deleted');
+          });
+        });
+      }
+
+      function renderSettings() {
+        updateNotificationUI();
+
+        document.getElementById('chk-notif-end').checked = Boolean(appState.settings.notifEnd);
+        document.getElementById('chk-notif-start').checked = Boolean(appState.settings.notifStart);
+        document.getElementById('sel-notif-mode').value = appState.settings.notifMode || 'all';
+        document.getElementById('sel-notif-chime').value = appState.settings.notifChime || 'bell';
+        document.getElementById('chk-notif-vibrate').checked = Boolean(appState.settings.notifVibrate);
+        document.getElementById('chk-wake-lock').checked = Boolean(appState.settings.keepAwake);
+        renderCustomNotificationsList();
+
+        const tagsListEl = document.getElementById('settings-tags-list');
+        tagsListEl.innerHTML = appState.tags.map((tag, idx) => `
+          <div class="card-sub" style="padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <span style="width:32px; height:32px; border-radius:9px; background:${tag.color}; color:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0;">${tag.icon}</span>
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(tag.name)}</div>
+                <span class="cat-badge">${tag.category}</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+              <button class="btn btn-icon" data-tag-move="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button class="btn btn-icon" data-tag-move="${idx}" data-dir="1" ${idx === appState.tags.length - 1 ? 'disabled' : ''}>↓</button>
+              <button class="btn" data-tag-edit="${tag.id}">Edit</button>
+              <button class="btn btn-icon btn-danger-soft" data-tag-del="${tag.id}">✕</button>
+            </div>
+          </div>
+        `).join('');
+
+        tagsListEl.querySelectorAll('[data-tag-move]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.tagMove);
+            const target = i + Number(btn.dataset.dir);
+            if (target < 0 || target >= appState.tags.length) return;
+            const tmp = appState.tags[i];
+            appState.tags[i] = appState.tags[target];
+            appState.tags[target] = tmp;
+            saveState();
+            renderSettings();
+          });
+        });
+
+        tagsListEl.querySelectorAll('[data-tag-edit]').forEach(btn => {
+          btn.addEventListener('click', () => openTagEditorModal(btn.dataset.tagEdit));
+        });
+
+        tagsListEl.querySelectorAll('[data-tag-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (appState.tags.length <= 1) {
+              showToast('At least 1 activity tag must remain', true);
+              return;
+            }
+            appState.tags = appState.tags.filter(t => t.id !== btn.dataset.tagDel);
+            saveState();
+            renderSettings();
+            showToast('Tag deleted');
+          });
+        });
+
+        document.querySelectorAll('.theme-choice').forEach(btn => {
+          btn.classList.toggle('btn-soft', btn.dataset.themeVal === appState.settings.theme);
+        });
+        document.querySelectorAll('.clock-fmt-btn').forEach(btn => {
+          btn.classList.toggle('btn-soft', btn.dataset.fmt === appState.settings.clockFormat);
+        });
+        document.querySelectorAll('.density-btn').forEach(btn => {
+          btn.classList.toggle('btn-soft', btn.dataset.density === appState.settings.density);
+        });
+
+        document.getElementById('chk-show-icons').checked = appState.settings.showIcons !== false;
+      }
+
+      /* =========================================================================
+         14. HEADER LIVE CLOCK, CLIPBOARD & EVENT WIRING
+         ========================================================================= */
+      function updateHeaderClock() {
+        const now = new Date();
+        const idx = getCurrentBlockIdx();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('header-live-clock').textContent = `${hh}:${mm}:${ss}`;
+        const blockBadge = document.getElementById('header-block-num');
+        if (blockBadge) blockBadge.textContent = `Block #${idx + 1} / 144`;
+      }
+
+      function buildCleanHtmlSource() {
+        const clone = document.documentElement.cloneNode(true);
+        const toastEl = clone.querySelector('#toast');
+        if (toastEl) toastEl.classList.remove('show');
+        const modalEl = clone.querySelector('#modal-backdrop');
+        if (modalEl) modalEl.classList.add('hidden');
+        const dockEl = clone.querySelector('#selection-dock');
+        if (dockEl) dockEl.classList.add('hidden');
+        const installBtn = clone.querySelector('#header-install-btn');
+        if (installBtn) installBtn.classList.add('hidden');
+        return '<!DOCTYPE html>\n' + clone.outerHTML;
+      }
+
+      function copyTextToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (_) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function downloadTextFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      function bindEvents() {
+        // Header Install Button
+        document.getElementById('header-install-btn').addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try {
+            const res = await deferredInstallPrompt.userChoice;
+            if (res && res.outcome === 'accepted') {
+              deferredInstallPrompt = null;
+              updatePwaInstallButton();
+            }
+          } catch (_) {}
+        });
+
+        // Header Alerts Button -> Opens Settings & scrolls directly to Notifications Manager
+        document.getElementById('header-alerts-btn').addEventListener('click', () => {
+          switchTab('settings');
+          const card = document.getElementById('settings-notifications-card');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        // Notification Settings Controls
+        document.getElementById('btn-enable-sys-notif').addEventListener('click', enableSystemNotifications);
+
+        document.getElementById('btn-test-notif').addEventListener('click', () => {
+          dispatchNotification(
+            '🔔 BlocOS 144 Test Alert',
+            'ServiceWorker notifications, sound chime, and banner alerts are working!',
+            'blocos-test-alert'
+          );
+        });
+
+        document.getElementById('chk-notif-end').addEventListener('change', (e) => {
+          appState.settings.notifEnd = e.target.checked;
+          saveState();
+          updateNotificationUI();
+        });
+
+        document.getElementById('chk-notif-start').addEventListener('change', (e) => {
+          appState.settings.notifStart = e.target.checked;
+          saveState();
+          updateNotificationUI();
+        });
+
+        document.getElementById('sel-notif-mode').addEventListener('change', (e) => {
+          appState.settings.notifMode = e.target.value;
+          saveState();
+        });
+
+        document.getElementById('sel-notif-chime').addEventListener('change', (e) => {
+          appState.settings.notifChime = e.target.value;
+          saveState();
+          playChime(e.target.value);
+        });
+
+        document.getElementById('chk-notif-vibrate').addEventListener('change', (e) => {
+          appState.settings.notifVibrate = e.target.checked;
+          saveState();
+          if (e.target.checked && navigator.vibrate) {
+            try { navigator.vibrate(120); } catch (_) {}
+          }
+        });
+
+        document.getElementById('chk-wake-lock').addEventListener('change', async (e) => {
+          appState.settings.keepAwake = e.target.checked;
+          saveState();
+          await syncWakeLock();
+          showToast(e.target.checked ? 'Screen Wake Lock enabled' : 'Screen Wake Lock off');
+        });
+
+        document.getElementById('btn-add-custom-notif').addEventListener('click', () => {
+          const titleEl = document.getElementById('custom-notif-title');
+          const timeEl = document.getElementById('custom-notif-time');
+          const msgEl = document.getElementById('custom-notif-msg');
+          const repeatEl = document.getElementById('custom-notif-repeat');
+
+          const title = titleEl.value.trim();
+          const time = timeEl.value;
+          const message = msgEl.value.trim();
+
+          if (!title) {
+            showToast('Enter a notification title first', true);
+            return;
+          }
+          if (!time) {
+            showToast('Select a time (HH:MM) first', true);
+            return;
+          }
+
+          appState.customNotifications.push({
+            id: 'cn_' + Date.now(),
+            title,
+            time,
+            message,
+            repeat: repeatEl.value || 'daily',
+            enabled: true,
+            lastFiredDate: ''
+          });
+
+          titleEl.value = '';
+          msgEl.value = '';
+          saveState();
+          renderCustomNotificationsList();
+          updateNotificationUI();
+          showToast(`Custom notification set for ${time}`);
+        });
+
+        // Navigation Tabs
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Grid Date Navigation & Jump to Now
+        document.getElementById('btn-prev-day').addEventListener('click', () => {
+          activeDate = shiftDate(activeDate, -1);
+          selectedSet.clear();
+          inspectedIdx = null;
+          renderGrid();
+        });
+        document.getElementById('btn-next-day').addEventListener('click', () => {
+          activeDate = shiftDate(activeDate, 1);
+          selectedSet.clear();
+          inspectedIdx = null;
+          renderGrid();
+        });
+        document.getElementById('btn-today').addEventListener('click', () => {
+          activeDate = getTodayStr();
+          selectedSet.clear();
+          inspectedIdx = null;
+          renderGrid();
+        });
+        document.getElementById('btn-jump-now').addEventListener('click', () => {
+          activeDate = getTodayStr();
+          selectedSet.clear();
+          inspectedIdx = null;
+          renderGrid();
+          const nowEl = document.querySelector('#blocks-matrix .time-block.current-now');
+          if (nowEl) {
+            nowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          showToast(`Jumped to Block #${getCurrentBlockIdx() + 1}`);
+        });
+        document.getElementById('grid-date-input').addEventListener('change', (e) => {
+          if (e.target.value) {
+            activeDate = e.target.value;
+            selectedSet.clear();
+            inspectedIdx = null;
+            renderGrid();
+          }
+        });
+        document.getElementById('btn-copy-yesterday').addEventListener('click', () => {
+          const yDate = shiftDate(activeDate, -1);
+          const yDay = appState.days[yDate];
+          if (!yDay || Object.keys(yDay.blocks || {}).length === 0) {
+            showToast('Yesterday has no tracked blocks to copy', true);
+            return;
+          }
+          pushHistory();
+          const curDay = getDayData(activeDate);
+          Object.entries(yDay.blocks).forEach(([idx, tid]) => {
+            if (getTag(tid)) curDay.blocks[idx] = tid;
+          });
+          saveState();
+          renderGrid();
+          showToast('Copied yesterday’s blocks');
+        });
+
+        // Stats Date Navigation
+        document.getElementById('stats-prev-day').addEventListener('click', () => {
+          activeDate = shiftDate(activeDate, -1);
+          renderStats();
+        });
+        document.getElementById('stats-yesterday').addEventListener('click', () => {
+          activeDate = shiftDate(getTodayStr(), -1);
+          renderStats();
+        });
+        document.getElementById('stats-next-day').addEventListener('click', () => {
+          activeDate = shiftDate(activeDate, 1);
+          renderStats();
+        });
+        document.getElementById('stats-today').addEventListener('click', () => {
+          activeDate = getTodayStr();
+          renderStats();
+        });
+
+        // Grid Modes & Quick Tools
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => setMode(btn.dataset.mode));
+        });
+        document.getElementById('btn-range-fill').addEventListener('click', openRangeFillModal);
+        document.getElementById('btn-note-toolbar').addEventListener('click', () => {
+          if (selectedSet.size > 0) openNoteModal(Array.from(selectedSet));
+          else if (inspectedIdx !== null) openNoteModal([inspectedIdx]);
+          else showToast('Tap a block first to attach a note', true);
+        });
+        document.getElementById('btn-templates').addEventListener('click', openTemplatesModal);
+        document.getElementById('btn-undo').addEventListener('click', performUndo);
+        document.getElementById('btn-clear-toolbar').addEventListener('click', () => {
+          if (selectedSet.size > 0) {
+            clearSelectionBlocks();
+            return;
+          }
+          openModal('Clear Entire Day?', `
+            <p style="font-size:13px; color:var(--text-secondary);">Clear all 144 blocks and notes for <strong>${formatDisplayDate(activeDate)}</strong>?</p>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+              <button id="confirm-clear-day" class="btn btn-danger-soft">Yes, Clear Day</button>
+            </div>
+          `);
+          document.getElementById('confirm-clear-day').addEventListener('click', () => {
+            pushHistory();
+            appState.days[activeDate] = { blocks: {}, notes: {} };
+            saveState();
+            closeModal();
+            renderGrid();
+            showToast('Active day cleared');
+          });
+        });
+
+        // Inspector & Floating Selection Dock
+        document.getElementById('inspector-note-btn').addEventListener('click', () => {
+          if (inspectedIdx !== null) openNoteModal([inspectedIdx]);
+        });
+        document.getElementById('inspector-close-btn').addEventListener('click', () => {
+          inspectedIdx = null;
+          updateInspectorBar();
+        });
+        document.getElementById('dock-btn-note').addEventListener('click', () => openNoteModal(Array.from(selectedSet)));
+        document.getElementById('dock-btn-clear').addEventListener('click', clearSelectionBlocks);
+        document.getElementById('dock-btn-deselect').addEventListener('click', () => {
+          selectedSet.clear();
+          updateSelectedVisuals();
+          updateSelectionDock();
+        });
+
+        // LifeOS DOB
+        document.getElementById('btn-save-dob').addEventListener('click', () => {
+          const val = document.getElementById('lifeos-dob-input').value;
+          if (!val) {
+            showToast('Please select your Date of Birth', true);
+            return;
+          }
+          appState.settings.dob = val;
+          saveState();
+          updateLifeOSTickers();
+          showToast('Date of Birth saved');
+        });
+
+        // Settings: Tags, Appearance & GitHub Deployment Tools
+        document.getElementById('btn-new-tag').addEventListener('click', () => openTagEditorModal(null));
+
+        document.querySelectorAll('.theme-choice').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.settings.theme = btn.dataset.themeVal;
+            applyTheme(appState.settings.theme);
+            saveState();
+            renderSettings();
+          });
+        });
+
+        document.querySelectorAll('.clock-fmt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.settings.clockFormat = btn.dataset.fmt;
+            saveState();
+            renderSettings();
+          });
+        });
+
+        document.querySelectorAll('.density-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.settings.density = btn.dataset.density;
+            saveState();
+            renderSettings();
+          });
+        });
+
+        document.getElementById('chk-show-icons').addEventListener('change', (e) => {
+          appState.settings.showIcons = e.target.checked;
+          saveState();
+        });
+
+        document.getElementById('btn-copy-html').addEventListener('click', () => {
+          const htmlOutput = buildCleanHtmlSource();
+          const copied = copyTextToClipboard(htmlOutput);
+          if (copied) {
+            showToast('Complete index.html copied to clipboard!');
+          } else {
+            showToast('Clipboard blocked — use Download index.html instead', true);
+          }
+        });
+
+        document.getElementById('btn-download-standalone').addEventListener('click', () => {
+          try {
+            const htmlOutput = buildCleanHtmlSource();
+            downloadTextFile('index.html', htmlOutput, 'text/html;charset=utf-8');
+            showToast('Downloaded standalone index.html!');
+          } catch (_) {
+            showToast('Could not download HTML file', true);
+          }
+        });
+
+        document.getElementById('btn-refresh-cache').addEventListener('click', async () => {
+          try {
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map(k => caches.delete(k)));
+            }
+            if ('serviceWorker' in navigator) {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(regs.map(r => r.update()));
+            }
+            showToast('Cache cleared! Reloading latest version...');
+            setTimeout(() => window.location.reload(), 650);
+          } catch (_) {
+            window.location.reload();
+          }
+        });
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          downloadTextFile(
+            `blocos-144-backup-${getTodayStr()}.json`,
+            JSON.stringify(appState, null, 2),
+            'application/json'
+          );
+          showToast('JSON backup exported');
+        });
+
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed || !Array.isArray(parsed.tags)) throw new Error('Invalid format');
+              const def = createDefaultState();
+              appState = {
+                tags: parsed.tags.length ? parsed.tags : def.tags,
+                days: parsed.days || {},
+                templates: Array.isArray(parsed.templates) ? parsed.templates : def.templates,
+                customNotifications: Array.isArray(parsed.customNotifications) ? parsed.customNotifications : [],
+                settings: { ...def.settings, ...(parsed.settings || {}) }
+              };
+              saveState();
+              applyTheme(appState.settings.theme);
+              renderSettings();
+              showToast('Backup restored!');
+            } catch (_) {
+              showToast('Invalid JSON backup file', true);
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+          openModal('Reset All Data?', `
+            <p style="font-size:13px; color:var(--danger);">This permanently deletes all tracked days, notes, custom tags, templates, custom alerts, and LifeOS settings from localStorage.</p>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+              <button id="confirm-reset-all" class="btn btn-danger-soft">Reset Everything</button>
+            </div>
+          `);
+          document.getElementById('confirm-reset-all').addEventListener('click', () => {
+            try {
+              window.localStorage.removeItem(STORAGE_KEY);
+              LEGACY_KEYS.forEach(k => window.localStorage.removeItem(k));
+            } catch (_) {}
+            appState = createDefaultState();
+            undoStack = [];
+            selectedSet.clear();
+            inspectedIdx = null;
+            saveState();
+            applyTheme(appState.settings.theme);
+            syncHistoryButtons();
+            closeModal();
+            switchTab('grid');
+            showToast('App reset to factory defaults');
+          });
+        });
+
+        document.getElementById('modal-close').addEventListener('click', closeModal);
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-backdrop') closeModal();
+        });
+      }
+
+      /* =========================================================================
+         15. BOOTSTRAP & AUTOMATIC SERVICE WORKER UPDATE CHECK
+         ========================================================================= */
+      window.addEventListener('DOMContentLoaded', () => {
+        applyTheme(appState.settings.theme);
+        bindEvents();
+        initGridInteractions();
+        syncHistoryButtons();
+        updateHeaderClock();
+        updatePwaInstallButton();
+        updateNotificationUI();
+        syncWakeLock();
+        switchTab('grid');
+
+        let lastBlockIdx = getCurrentBlockIdx();
+        setInterval(() => {
+          const now = new Date();
+          evaluateScheduledAlerts(now);
+          updateHeaderClock();
+          const curIdx = getCurrentBlockIdx();
+          if (curIdx !== lastBlockIdx) {
+            lastBlockIdx = curIdx;
+            if (activeTab === 'grid' && activeDate === getTodayStr()) {
+              renderGrid();
+            }
+          }
+          if (activeTab === 'lifeos') {
+            updateLifeOSTickers();
+          }
+        }, 1000);
+      });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then((reg) => {
+              if (reg && typeof reg.update === 'function') reg.update();
+            })
+            .catch(() => {});
+        });
+      }
+    })();
+  </script>
+
   <script type="module">
-  import { auth, onAuthStateChanged, signInWithGoogle, signOutUser } from "./firebase-sync.js";
+  import {
+    getSavedSyncEmail,
+    setSavedSyncEmail,
+    pullStateFromCloud,
+    pushStateToCloud,
+    requestNativeNotificationPermission,
+    fireNativeNotificationNow,
+    syncNativeCustomNotifications
+  } from './firebase-sync.js';
 
-  const loginGate = document.getElementById("loginGate");
-  const btnGateLogin = document.getElementById("btnGateGoogleLogin");
-  const loginError = document.getElementById("loginGateError");
-  const btnAuth = document.getElementById("btnGoogleAuth");
-  const authName = document.getElementById("authUserName");
-  const authEmail = document.getElementById("authUserEmail");
-  const headerAvatar = document.getElementById("headerAvatar");
-  const settingsAvatar = document.getElementById("settingsAvatar");
+  // 1. Inject Clean "Cloud Sync (Email Only)" Card at top of Settings tab
+  const settingsView = document.getElementById('view-settings');
+  if (settingsView) {
+    const syncCard = document.createElement('div');
+    syncCard.className = 'card stack-md';
+    syncCard.style.cssText = 'padding: 16px; border-color: rgba(56, 189, 248, 0.35);';
+    syncCard.innerHTML = `
+      <div>
+        <div style="font-size: 16px; font-weight: 800;">☁️ Cloud Sync (Email Only)</div>
+        <div style="font-size: 12px; color: var(--text-secondary);">Password ya Google login ki zaroorat nahi. Apna email daal kar Firebase mein data save/load karo.</div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <input type="email" id="blocos-sync-email" class="input-field" style="flex: 1; min-width: 190px;" placeholder="Enter your email (e.g., you@gmail.com)" value="${getSavedSyncEmail()}" />
+        <button id="btn-sync-push" class="btn btn-accent">⬆️ Save to Cloud</button>
+        <button id="btn-sync-pull" class="btn btn-soft">⬇️ Load from Cloud</button>
+      </div>
+      <div id="sync-status-msg" style="font-size: 11px; color: var(--text-muted);">Status: ${getSavedSyncEmail() ? 'Linked to ' + getSavedSyncEmail() : 'Local storage only'}</div>
+    `;
+    settingsView.prepend(syncCard);
 
-  function updateAvatar(el, user) {
-    if (!el) return;
-    const letter = (user?.displayName || user?.email || "B").charAt(0).toUpperCase();
-    el.textContent = letter;
-    if (user && user.photoURL) {
-      const img = document.createElement("img");
-      img.src = user.photoURL;
-      img.alt = letter;
-      img.onerror = function () { this.remove(); };
-      el.appendChild(img);
-    }
+    const emailEl = document.getElementById('blocos-sync-email');
+    const statusEl = document.getElementById('sync-status-msg');
+
+    document.getElementById('btn-sync-push').addEventListener('click', async () => {
+      const email = emailEl.value.trim();
+      if (!email || !email.includes('@')) {
+        statusEl.textContent = 'Status: Valid email enter karo';
+        statusEl.style.color = 'var(--danger)';
+        return;
+      }
+      setSavedSyncEmail(email);
+      try {
+        const raw = window.localStorage.getItem('blocos144_v3');
+        const stateObj = raw ? JSON.parse(raw) : {};
+        await pushStateToCloud(email, stateObj);
+        statusEl.textContent = `Status: Saved to cloud (${email}) ✓`;
+        statusEl.style.color = 'var(--accent)';
+      } catch (err) {
+        statusEl.textContent = `Status: Save failed — ${err.message}`;
+        statusEl.style.color = 'var(--danger)';
+      }
+    });
+
+    document.getElementById('btn-sync-pull').addEventListener('click', async () => {
+      const email = emailEl.value.trim();
+      if (!email || !email.includes('@')) {
+        statusEl.textContent = 'Status: Valid email enter karo';
+        statusEl.style.color = 'var(--danger)';
+        return;
+      }
+      setSavedSyncEmail(email);
+      try {
+        const remote = await pullStateFromCloud(email);
+        if (!remote) {
+          statusEl.textContent = `Status: No backup found for ${email}`;
+          statusEl.style.color = 'var(--warning)';
+          return;
+        }
+        window.localStorage.setItem('blocos144_v3', JSON.stringify(remote));
+        statusEl.textContent = `Status: Loaded! Reloading...`;
+        statusEl.style.color = 'var(--accent)';
+        setTimeout(() => window.location.reload(), 600);
+      } catch (err) {
+        statusEl.textContent = `Status: Load failed — ${err.message}`;
+        statusEl.style.color = 'var(--danger)';
+      }
+    });
   }
 
-  let currentUser = null;
-
-  onAuthStateChanged(auth, (user) => {
-    currentUser = user;
-    if (user) {
-      loginGate.classList.add("hidden");
-      loginError.textContent = "";
-      authName.textContent = user.displayName || "Signed In";
-      authEmail.textContent = user.email || "Cloud Sync Active";
-      btnAuth.textContent = "Logout";
-    } else {
-      loginGate.classList.remove("hidden");
-      authName.textContent = "Not Signed In";
-      authEmail.textContent = "Sign in to sync via Firestore";
-      btnAuth.textContent = "Login";
-    }
-    updateAvatar(headerAvatar, user);
-    updateAvatar(settingsAvatar, user);
-  });
-
-  // Login Gate button
-  btnGateLogin.addEventListener("click", async () => {
-    loginError.textContent = "";
-    btnGateLogin.disabled = true;
-    btnGateLogin.textContent = "Signing in...";
-    try {
-      await signInWithGoogle();
-    } catch (err) {
-      loginError.textContent = JSON.stringify(err) || err?.message || "Sign-In failed";
-    }finally {
-      btnGateLogin.disabled = false;
-      btnGateLogin.textContent = "Continue with Google";
-    }
-  });
-
-  // Settings Login / Logout button
-  btnAuth.addEventListener("click", async () => {
-    btnAuth.disabled = true;
-    try {
-      if (currentUser) {
-        await signOutUser();
-        localStorage.removeItem("blocos_skip_login");
-      } else {
-        await signInWithGoogle();
+  // 2. Request Native Android Notification permission when user taps "Enable System Notifications"
+  const enableBtn = document.getElementById('btn-enable-sys-notif');
+  if (enableBtn) {
+    enableBtn.addEventListener('click', async () => {
+      const granted = await requestNativeNotificationPermission();
+      if (granted) {
+        await fireNativeNotificationNow('🔔 BlocOS 144 Native Alerts Active', 'Block alerts & custom reminders are now active on Android!');
       }
-    } catch (err) {
-      alert("Auth error: " + (err?.message || err));
-    } finally {
-      btnAuth.disabled = false;
-    }
     });
-  
-    // Header avatar tap -> open Settings
-    headerAvatar.style.cursor = "pointer";
-    headerAvatar.addEventListener("click", () => {
-      document.querySelector('.nav-btn[data-tab="settings"]')?.click();
+  }
+
+  // 3. Also fire Native Notification when user taps "Test Alert & Sound"
+  const testBtn = document.getElementById('btn-test-notif');
+  if (testBtn) {
+    testBtn.addEventListener('click', async () => {
+      await fireNativeNotificationNow('🔔 BlocOS 144 Test Alert', 'Native Android notification is working!');
     });
-  </script>
+  }
+
+  // 4. Sync custom notifications to Android OS whenever user adds a new custom reminder
+  const addCustomBtn = document.getElementById('btn-add-custom-notif');
+  if (addCustomBtn) {
+    addCustomBtn.addEventListener('click', () => {
+      setTimeout(() => {
+        try {
+          const raw = window.localStorage.getItem('blocos144_v3');
+          const state = raw ? JSON.parse(raw) : {};
+          syncNativeCustomNotifications(state.customNotifications || []);
+        } catch {}
+      }, 250);
+    });
+  }
+</script>
 </body>
 </html>
