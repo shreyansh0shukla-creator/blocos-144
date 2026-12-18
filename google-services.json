@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "332691847364-bffhdafk0638fq2gndi0vsvds9ne27pe.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.theprepiq.blocos144",
+            "certificate_hash": "a3430f8e7d76db56650d54993aeb3b3ca930edc2"
+          }
+        },
+        {
           "client_id": "332691847364-ckknntffltbvtcr39s9rr5ghfh35onfs.apps.googleusercontent.com",
           "client_type": 3
         }
