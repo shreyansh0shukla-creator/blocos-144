@@ -35,7 +35,7 @@ jobs:
             cp google-services.json android/app/google-services.json
             echo "Copied google-services.json successfully."
           else
-            echo "::error::google-services.json root folder mein nahi mili! Pehle Firebase se download karke repo root mein upload karein."
+            echo "::error::google-services.json root folder mein nahi mili!"
             exit 1
           fi
 
@@ -45,10 +45,10 @@ jobs:
           const fs = require("fs");
           const path = require("path");
 
-          // 1. Patch strings.xml with server_client_id
+          // 1. Patch strings.xml with NEW server_client_id
           const stringsPath = path.join("android", "app", "src", "main", "res", "values", "strings.xml");
           let stringsXml = fs.readFileSync(stringsPath, "utf8");
-          const clientId = "463498235080-l1d6pl783b6fg5nd3c0m6rrq2paqel4d.apps.googleusercontent.com";
+          const clientId = "332691847364-ckknntffltbvtcr39s9rr5ghfh35onfs.apps.googleusercontent.com";
           if (!stringsXml.includes("server_client_id")) {
             stringsXml = stringsXml.replace(
               "</resources>",
@@ -72,7 +72,7 @@ jobs:
           });
           fs.writeFileSync(manifestPath, manifest, "utf8");
 
-          // 3. Patch MainActivity.java using array .join("\n")
+          // 3. Patch MainActivity.java
           const pkgPath = path.join("android", "app", "src", "main", "java", "com", "theprepiq", "blocos144", "MainActivity.java");
           fs.mkdirSync(path.dirname(pkgPath), { recursive: true });
           const mainActivityCode = [
