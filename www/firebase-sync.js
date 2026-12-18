@@ -33,7 +33,7 @@ async function ensureGoogleAuthInit() {
     await GoogleAuth.initialize({
       clientId: "332691847364-ckknntffltbvtcr39s9rr5ghfh35onfs.apps.googleusercontent.com",
       scopes: ["profile", "email"],
-      grantOfflineAccess: true
+      grantOfflineAccess: false
     });
     googleAuthInitialized = true;
   }
