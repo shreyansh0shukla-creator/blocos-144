@@ -6,8 +6,7 @@
     "GoogleAuth": {
       "scopes": ["profile", "email"],
       "serverClientId": "332691847364-ckknntffltbvtcr39s9rr5ghfh35onfs.apps.googleusercontent.com",
-      "clientId": "332691847364-ckknntffltbvtcr39s9rr5ghfh35onfs.apps.googleusercontent.com",
-      "forceCodeForRefreshToken": true
+      "forceCodeForRefreshToken": false
     }
   }
 }
