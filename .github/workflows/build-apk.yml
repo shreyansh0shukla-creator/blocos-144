@@ -29,6 +29,16 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Copy google-services.json to android/app
+        run: |
+          if [ -f "google-services.json" ]; then
+            cp google-services.json android/app/google-services.json
+            echo "Copied google-services.json successfully."
+          else
+            echo "::error::google-services.json root folder mein nahi mili! Pehle Firebase se download karke repo root mein upload karein."
+            exit 1
+          fi
+
       - name: Patch strings.xml, AndroidManifest.xml, and MainActivity.java
         run: |
           node -e '
